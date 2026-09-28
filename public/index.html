@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nguyễn Hữu Trường</title>
-  <meta name="description" content="Personal homepage of Nguyễn Hữu Trường, Computer Science student based in Hanoi, Vietnam.">
+  <meta name="description" content="Personal homepage of Nguyễn Hữu Trường, Computer Engineer student based in Hanoi, Vietnam.">
   
   <!-- Typography: Inter font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,7 +37,7 @@
         <div class="hero-left">
           <p class="hero-greeting">Hello, my name is</p>
           <h1 class="hero-name">Nguyễn Hữu Trường</h1>
-          <p class="hero-role">Computer Science student based in Hanoi, Vietnam.</p>
+          <p class="hero-role">Computer Engineer student based in Hanoi, Vietnam.</p>
           <p class="hero-bio">
             I'm currently studying at Hanoi University of Science and Technology. This is a small personal space where I share a little about myself and the things I'm interested in.
           </p>
@@ -51,7 +51,7 @@
           <figure class="portrait-figure">
             <div class="portrait-container">
               <img 
-                src="avatar.jpg" 
+                src="assets/avatar.jpg" 
                 alt="Portrait of Nguyễn Hữu Trường" 
                 class="portrait-img" 
                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
@@ -105,34 +105,44 @@
           <h2 class="section-heading">Basic information</h2>
         </div>
 
-        <div class="data-table">
-          <div class="data-row">
-            <span class="data-label">Name</span>
-            <span class="data-value">Nguyễn Hữu Trường</span>
+        <div class="info-grid">
+          <div class="info-table-col">
+            <div class="data-table">
+              <div class="data-row">
+                <span class="data-label">Name</span>
+                <span class="data-value">Nguyễn Hữu Trường</span>
+              </div>
+              <div class="data-row">
+                <span class="data-label">Location</span>
+                <span class="data-value">Hanoi, Vietnam</span>
+              </div>
+              <div class="data-row">
+                <span class="data-label">University</span>
+                <span class="data-value">Hanoi University of Science and Technology</span>
+              </div>
+              <div class="data-row">
+                <span class="data-label">Field</span>
+                <span class="data-value">Computer Engineer</span>
+              </div>
+              <div class="data-row">
+                <span class="data-label">Languages</span>
+                <span class="data-value">Vietnamese / English</span>
+              </div>
+            </div>
           </div>
-          <div class="data-row">
-            <span class="data-label">Location</span>
-            <span class="data-value">Hanoi, Vietnam</span>
-          </div>
-          <div class="data-row">
-            <span class="data-label">University</span>
-            <span class="data-value">Hanoi University of Science and Technology</span>
-          </div>
-          <div class="data-row">
-            <span class="data-label">Field</span>
-            <span class="data-value">Computer Science</span>
-          </div>
-          <div class="data-row">
-            <span class="data-label">Languages</span>
-            <span class="data-value">Vietnamese / English</span>
-          </div>
-        </div>
 
-        <div class="interests-container">
-          <h3 class="interests-title">Things I'm interested in</h3>
-          <p class="interests-content">
-            Technology &bull; Embedded systems &bull; Internet of Things &bull; Photography &bull; Music &bull; Walking around Hanoi &bull; Learning new things
-          </p>
+          <div class="interests-col">
+            <h3 class="interests-title">Things I'm interested in</h3>
+            <ul class="interests-list">
+              <li>Technology</li>
+              <li>Embedded systems</li>
+              <li>Internet of Things</li>
+              <li>Photography</li>
+              <li>Music</li>
+              <li>Walking around Hanoi</li>
+              <li>Learning new things</li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
