@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nguyễn Hữu Trường</title>
+  <meta name="description" content="Personal homepage of Nguyễn Hữu Trường, Computer Science student based in Hanoi, Vietnam.">
+  
+  <!-- Typography: Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+
+  <!-- Site Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand-link" aria-label="Home">Nguyen Huu Truong</a>
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li><a href="#about" class="nav-link">About</a></li>
+          <li><a href="#info" class="nav-link">Info</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-left">
+          <p class="hero-greeting">Hello, my name is</p>
+          <h1 class="hero-name">Nguyễn Hữu Trường</h1>
+          <p class="hero-role">Computer Science student based in Hanoi, Vietnam.</p>
+          <p class="hero-bio">
+            I'm currently studying at Hanoi University of Science and Technology. This is a small personal space where I share a little about myself and the things I'm interested in.
+          </p>
+          <div class="hero-actions">
+            <a href="#about" class="text-arrow-link">About me &rarr;</a>
+            <a href="#contact" class="text-arrow-link">Contact &rarr;</a>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <figure class="portrait-figure">
+            <div class="portrait-container">
+              <img 
+                src="avatar.jpg" 
+                alt="Portrait of Nguyễn Hữu Trường" 
+                class="portrait-img" 
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              >
+              <div class="portrait-placeholder" aria-hidden="true">
+                <span class="placeholder-initials">NHT</span>
+                <span class="placeholder-label">Portrait</span>
+              </div>
+            </div>
+            <figcaption class="portrait-caption">Hanoi, Vietnam &mdash; 2026</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 — About Section -->
+    <section id="about" class="section about-section reveal">
+      <div class="container">
+        <div class="section-meta">
+          <span class="section-index">01 &mdash; About</span>
+          <h2 class="section-heading">A little about me</h2>
+        </div>
+        <div class="about-body">
+          <p>
+            My name is Nguyễn Hữu Trường. I'm currently a student at Hanoi University of Science and Technology in Hanoi.
+          </p>
+          <p>
+            I enjoy learning about technology and understanding how things work, from software to embedded systems and connected devices.
+          </p>
+          <p>
+            Outside of studying, I enjoy spending time exploring new things, working on personal ideas and continuously learning.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Pacing Statement -->
+    <section class="statement-section reveal">
+      <div class="container">
+        <p class="statement-quote">
+          I like simple things, well-made systems, and understanding how things actually work.
+        </p>
+      </div>
+    </section>
+
+    <!-- 02 — Personal Information Section -->
+    <section id="info" class="section info-section reveal">
+      <div class="container">
+        <div class="section-meta">
+          <span class="section-index">02 &mdash; Info</span>
+          <h2 class="section-heading">Basic information</h2>
+        </div>
+
+        <div class="data-table">
+          <div class="data-row">
+            <span class="data-label">Name</span>
+            <span class="data-value">Nguyễn Hữu Trường</span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">Location</span>
+            <span class="data-value">Hanoi, Vietnam</span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">University</span>
+            <span class="data-value">Hanoi University of Science and Technology</span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">Field</span>
+            <span class="data-value">Computer Science</span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">Languages</span>
+            <span class="data-value">Vietnamese / English</span>
+          </div>
+        </div>
+
+        <div class="interests-container">
+          <h3 class="interests-title">Things I'm interested in</h3>
+          <p class="interests-content">
+            Technology &bull; Embedded systems &bull; Internet of Things &bull; Photography &bull; Music &bull; Walking around Hanoi &bull; Learning new things
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 — Contact Section -->
+    <section id="contact" class="section contact-section reveal">
+      <div class="container">
+        <div class="section-meta">
+          <span class="section-index">03 &mdash; Contact</span>
+          <h2 class="section-heading">Get in touch</h2>
+        </div>
+
+        <p class="contact-intro">If you'd like to talk, feel free to reach out.</p>
+
+        <div class="data-table">
+          <div class="data-row">
+            <span class="data-label">Email</span>
+            <div class="data-value">
+              <a href="mailto:nguyenhuutruong205@gmail.com" class="editorial-link">nguyenhuutruong205@gmail.com</a>
+            </div>
+          </div>
+          <div class="data-row">
+            <span class="data-label">GitHub</span>
+            <div class="data-value">
+              <a href="https://github.com/truogn05" target="_blank" rel="noopener noreferrer" class="editorial-link">github.com/truogn05</a>
+            </div>
+          </div>
+          <div class="data-row">
+            <span class="data-label">Facebook</span>
+            <div class="data-value">
+              <a href="https://www.facebook.com/nguyen.huu.truong.338499/" target="_blank" rel="noopener noreferrer" class="editorial-link">facebook.com/nguyen.huu.truong.338499</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-copy">&copy; 2026 Nguyễn Hữu Trường</span>
+      <span class="footer-location">Hanoi, Vietnam</span>
+    </div>
+  </footer>
+
+</body>
+</html>
