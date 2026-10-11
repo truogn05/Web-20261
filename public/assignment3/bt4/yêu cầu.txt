@@ -1,0 +1,1 @@
+Một lập trình viên đã dựng xong phần HTML (đúng cấu trúc nội dung và semantic) nhưng chưa có CSS. Tải bộ mã nguồn dưới đây về máy và xây dựng CSS để hiển thị nội dung của trang responsive (không thay đổi html). Sinh viên có thể tự sáng tạo layout cho các nội dung của trang, có thể sử dụng CSS framework.

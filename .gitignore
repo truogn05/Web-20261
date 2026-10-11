@@ -72,3 +72,10 @@ node_modules/
 #agent
 .agents/
 .claude/
+
+AGENTS.md
+GEMINI.md
+CLAUDE.md
+
+SKILL.md
+skills-lock.json
