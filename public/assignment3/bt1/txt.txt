@@ -1,0 +1,23 @@
+Các lỗi khiến hiển thị không như mong muốn:
+   1. Thanh menu trên cùng DÍNH lại khi cuộn (sticky) và luôn nằm trên ảnh.
+- thanh menu không dính trên -> Lỗi do header thiếu trường top
+- thanh menu nằm dưới chữ -> header thiếu z-index. 
+Sửa: thêm "top:0px" và "z-index: 10" 
+.site-header {
+    background: #2b2b2b;
+    position: sticky;
+    top: 0px;
+    z-index: 10;
+}
+   2. Ảnh hero phủ kín khung, chữ tiêu đề nằm CHÍNH GIỮA ảnh.
+- chữ tiêu đề nằm chính giữa trang thay vì ảnh 
+    -> Lỗi do "position: absolute" ở hero-overlay nhưng hero không có position
+    -> Sửa: thêm "position: relative" cho hero
+- ảnh không phủ kín khung -> Do thiếu "object-fit" cho hero-bg
+   3. Ba thẻ sản phẩm xếp thành MỘT HÀNG, mỗi thẻ có nhãn "-20%" ở GÓC TRÊN
+     BÊN PHẢI của chính thẻ đó; ảnh và chữ nằm gọn trong thẻ.
+- ba thẻ không cùng hàng -> Lỗi do chưa thiết lập box-sizing nên 3 thẻ card tính >100% và bị xuống dòng
+- Nhãn "-20%" không nằm ở góc thẻ -> Lỗi do "position: absolute" ở bagde mà card không có nên bagde không tính theo card
+- Chữ bị tràn ra ngoài thẻ -> do card có height cố định mà ảnh lại không giới hạn kích thước nên bị tràn 
+   4. Nút "↑" nổi cố định ở GÓC DƯỚI BÊN PHẢI màn hình khi cuộn.
+- Nút "↑" bị nổi cố định ở góc trên bên phải -> do back-to-top đặt thuộc tính là top: 24px nên nó bị cố định ở trên thay vì dưới

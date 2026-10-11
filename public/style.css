@@ -86,6 +86,17 @@ body {
   align-items: center;
   justify-content: space-between;
   height: 72px;
+  gap: 24px;
+}
+
+.header-primary {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.header-primary a {
+  white-space: nowrap;
 }
 
 .brand-link {
@@ -117,7 +128,8 @@ body {
 
 .nav-link:hover,
 .nav-link:focus-visible,
-.nav-link.is-active {
+.nav-link.is-active,
+.nav-link[aria-current="page"] {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -364,6 +376,7 @@ body {
   font-size: 16px;
   color: var(--text-primary);
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 /* Interests Column (Right Side, Listed Down) */
@@ -421,6 +434,59 @@ body {
 .editorial-link:focus-visible {
   color: var(--accent);
   text-decoration-color: var(--accent);
+}
+
+/* ==========================================================================
+   Assignment Directory
+   ========================================================================== */
+
+.assignment-intro {
+  margin-bottom: 64px;
+}
+
+.assignment-group {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 64px;
+  padding-top: 32px;
+  padding-bottom: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.assignment-group:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.assignment-group .section-heading {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.assignment-list {
+  list-style: none;
+}
+
+.assignment-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.assignment-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0;
+  color: var(--text-primary);
+  font-size: 18px;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.assignment-link:hover,
+.assignment-link:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* ==========================================================================
@@ -488,6 +554,23 @@ a:focus-visible {
     --container-padding: 20px;
   }
 
+  .header-inner {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 72px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    gap: 16px 24px;
+  }
+
+  .header-primary {
+    gap: 24px;
+  }
+
+  .nav-links {
+    gap: 24px;
+  }
+
   .section {
     padding-top: 80px;
     padding-bottom: 80px;
@@ -522,6 +605,15 @@ a:focus-visible {
     gap: 4px;
     padding-top: 16px;
     padding-bottom: 16px;
+  }
+
+  .assignment-intro {
+    margin-bottom: 48px;
+  }
+
+  .assignment-group {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
 
   .footer-inner {
