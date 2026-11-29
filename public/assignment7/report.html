@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Báo cáo Assignment 7: Web API RBAC (IAM Portal)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <a href="../Assignment.html">Assignment</a>
+        <span>/</span>
+        <span>Assignment 7</span>
+      </div>
+      <nav class="topbar-actions" aria-label="Điều hướng báo cáo">
+        <a href="#nhiem-vu-1" class="nav-btn">Nhiệm vụ 1</a>
+        <a href="#nhiem-vu-2" class="nav-btn">Nhiệm vụ 2</a>
+        <button type="button" id="btn-print" class="nav-btn btn-print">In / Xuất PDF</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="report-sheet">
+    <header class="report-header">
+      <h1 class="report-main-title">Báo cáo Assignment 7: Thiết kế Web API hệ thống IAM Portal (RBAC)</h1>
+      <div class="report-meta">
+        <span>Frontend: <code>https://admin.example.edu.vn</code></span>
+        <span>Backend API: <code>https://api.iam.example.edu.vn/v1</code></span>
+        <span>Định dạng: <code>application/json; charset=utf-8</code></span>
+      </div>
+    </header>
+
+    <nav class="toc no-print" aria-label="Mục lục">
+      <div class="toc-title">Mục lục</div>
+      <ul class="toc-grid">
+        <li><a href="#nhiem-vu-1">1. Review bản thiết kế API Nhóm 07 (16 vấn đề)</a></li>
+        <li><a href="#nv2-1">2.1 Danh sách tài nguyên và sơ đồ quan hệ</a></li>
+        <li><a href="#nv2-2">2.2 Quy ước chung</a></li>
+        <li><a href="#nv2-3">2.3 Danh mục quyền và ma trận vai trò mặc định</a></li>
+        <li><a href="#nv2-4">2.4 Bảng tổng hợp 26 endpoint</a></li>
+        <li><a href="#nv2-5">2.5 Đặc tả chi tiết 10 endpoint</a></li>
+        <li><a href="#nv2-6">2.6 Chính sách CORS, giới hạn tần suất và Cache</a></li>
+      </ul>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- NHIỆM VỤ 1: REVIEW BẢN THIẾT KẾ API NHÓM 07                        -->
+    <!-- ================================================================== -->
+    <section id="nhiem-vu-1" class="report-section">
+      <h2>1. Review bản thiết kế API của Nhóm 07</h2>
+
+      <div class="filter-bar no-print" role="region" aria-label="Lọc mức độ lỗi">
+        <div class="filter-group">
+          <button type="button" class="filter-btn is-active" data-sev-filter="all" aria-pressed="true">Tất cả (16)</button>
+          <button type="button" class="filter-btn" data-sev-filter="critical" aria-pressed="false">Nghiêm trọng (5)</button>
+          <button type="button" class="filter-btn" data-sev-filter="high" aria-pressed="false">Cao (7)</button>
+          <button type="button" class="filter-btn" data-sev-filter="medium" aria-pressed="false">Trung bình (3)</button>
+          <button type="button" class="filter-btn" data-sev-filter="low" aria-pressed="false">Thấp (1)</button>
+        </div>
+        <span id="issue-count" class="filter-count">Hiển thị 16 / 16 vấn đề</span>
+      </div>
+
+      <div class="issue-list">
+        <article class="issue-item" data-severity="critical">
+          <div class="issue-header">
+            <h3 class="issue-title">R-01. Phân quyền bằng header X-User-Role từ client và ẩn nút trên giao diện</h3>
+            <span class="badge badge-critical">Nghiêm trọng</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>Mục 1 (Phân quyền), Mục 4 (<code>loadUsers</code>).</dd>
+            <dt>Mô tả</dt>
+            <dd>Backend đọc <code>req.headers["x-user-role"]</code> do frontend gửi lên từ <code>localStorage</code> để quyết định quyền truy cập; với user thường, nhóm chỉ ẩn nút quản trị trên UI.</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>Server-side Authorization, OWASP API5:2023 (Broken Function Level Authorization), mô hình phân quyền RBAC theo yêu cầu.</dd>
+            <dt>Hậu quả</dt>
+            <dd>Bất kỳ người dùng nào cũng giả mạo được header <code>X-User-Role: admin</code> bằng DevTools hoặc curl để gọi toàn bộ API quản trị, kể cả khi UI ẩn nút.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Loại bỏ hoàn toàn header <code>X-User-Role</code>. Xác thực người dùng qua <code>Authorization: Bearer &lt;token&gt;</code>, trích xuất <code>userId</code> trên server rồi tra cứu tập quyền hiệu lực từ kho dữ liệu hoặc cache server trước khi cho phép thực thi handler.</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="critical">
+          <div class="issue-header">
+            <h3 class="issue-title">R-02. Dùng HTTP không mã hóa; truyền mật khẩu và token qua URL query string</h3>
+            <span class="badge badge-critical">Nghiêm trọng</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>Mục 1 (Địa chỉ server, Đăng nhập), API #1, #2, #3, #4, #7, Mục 4.</dd>
+            <dt>Mô tả</dt>
+            <dd>Server chạy trên <code>http://iam-app.com/api/</code>; API #1 gửi <code>email</code> và <code>password</code> trên query string bằng <code>GET</code>; các API sau truyền <code>?token=a1b2c3d4</code> trên URL.</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>Yêu cầu phi chức năng (chỉ dùng HTTPS), RFC 6750 (Bearer Token Usage), bảo mật thông tin xác thực trên đường truyền.</dd>
+            <dt>Hậu quả</dt>
+            <dd>Mật khẩu và token truyền dạng rõ trên mạng nên bị nghe lén (MITM); URL chứa credentials bị lưu vĩnh viễn trong lịch sử trình duyệt, log reverse proxy, log web server và rò rỉ qua header <code>Referer</code>.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Bắt buộc dùng <code>https://api.iam.example.edu.vn</code>. Đổi đăng nhập sang <code>POST /v1/auth/login</code> với credentials nằm trong JSON body. Truyền access token qua header <code>Authorization: Bearer &lt;token&gt;</code>.</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="critical">
+          <div class="issue-header">
+            <h3 class="issue-title">R-03. Trả về password hash và salt trong response JSON</h3>
+            <span class="badge badge-critical">Nghiêm trọng</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>Mục 2 (Cấu trúc User), API #1, #3, #10.</dd>
+            <dt>Mô tả</dt>
+            <dd>Đối tượng User trả về chứa trực tiếp hai trường <code>password</code> (chuỗi hash bcrypt) và <code>salt</code> ở cả API đăng nhập, lấy toàn bộ user và tìm kiếm.</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>OWASP API3:2023 (Broken Object Property Level Authorization), nguyên tắc giảm thiểu dữ liệu nhạy cảm trả ra client.</dd>
+            <dt>Hậu quả</dt>
+            <dd>Bất kỳ ai gọi được danh sách user đều thu thập toàn bộ hash mật khẩu để chạy dò mật khẩu ngoại tuyến (offline brute-force/dictionary attack).</dd>
+            <dt>Cách sửa</dt>
+            <dd>Dùng DTO/serializer chỉ chọn các trường công khai (<code>id</code>, <code>email</code>, <code>fullName</code>, <code>phone</code>, <code>status</code>, <code>createdAt</code>, <code>lastLoginAt</code>). Tuyệt đối không đưa <code>passwordHash</code> hay <code>salt</code> vào bất kỳ response nào.</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="critical">
+          <div class="issue-header">
+            <h3 class="issue-title">R-04. Lỗ hổng Mass Assignment và IDOR/BOLA ở API xem và cập nhật user</h3>
+            <span class="badge badge-critical">Nghiêm trọng</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>API #4 (<code>GET /api/getUserById</code>), API #6 (<code>PUT /api/user/update</code>).</dd>
+            <dt>Mô tả</dt>
+            <dd>API #4 cho phép mọi user đã đăng nhập truyền bất kỳ <code>id</code> nào để đọc hồ sơ người khác. API #6 ghi đè thẳng <code>req.body</code> vào câu lệnh <code>UPDATE users SET ? WHERE id = body.id</code>, cho phép user thường sửa <code>role</code>, <code>is_active</code>, <code>password</code> hoặc sửa bản ghi có <code>id</code> khác; các trường không gửi bị đặt về <code>null</code>.</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>OWASP API1:2023 (BOLA), OWASP API3:2023 (Mass Assignment), FR-02, BR-02.</dd>
+            <dt>Hậu quả</dt>
+            <dd>User thường tự nâng quyền lên <code>admin</code>, chiếm quyền tài khoản khác, đọc trộm dữ liệu toàn hệ thống hoặc vô tình xóa sạch các trường thông tin còn lại thành <code>null</code> khi sửa một trường.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Tách riêng endpoint cá nhân <code>GET /v1/me</code>, <code>PATCH /v1/me</code> (chỉ cho sửa <code>fullName</code>, <code>phone</code> dựa trên <code>userId</code> trong token) và endpoint quản trị <code>GET /v1/users/{userId}</code>, <code>PATCH /v1/users/{userId}</code> (yêu cầu quyền <code>users:read</code> / <code>users:update</code>, lọc whitelist trường cho phép, chỉ cập nhật trường có mặt trong payload).</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="critical">
+          <div class="issue-header">
+            <h3 class="issue-title">R-05. Leo thang đặc quyền khi gán vai trò và không chống trùng bản ghi user_role</h3>
+            <span class="badge badge-critical">Nghiêm trọng</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>API #15 (<code>POST /api/addRoleToUser</code>).</dd>
+            <dt>Mô tả</dt>
+            <dd>Mọi tài khoản có vai trò <code>manager</code> đều gán được vai trò <code>Admin</code> cho bất kỳ ai; mỗi lần gọi lại chèn thêm một dòng mới vào <code>user_role</code> mà không kiểm tra trùng.</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>BR-02 (không gán quyền mà bản thân không có), tính toàn vẹn dữ liệu.</dd>
+            <dt>Hậu quả</dt>
+            <dd>Quản lý người dùng tự gán hoặc gán cho tài khoản phụ quyền quản trị tối cao; bảng <code>user_role</code> phát sinh dữ liệu trùng lặp.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Kiểm tra tập quyền của vai trò sắp gán phải là tập con tập quyền hiệu lực của người gọi (trả <code>403 FORBIDDEN</code> với mã <code>PRIVILEGE_ESCALATION_DENIED</code> nếu vượt phạm vi). Đặt ràng buộc <code>UNIQUE (user_id, role_id)</code> và trả <code>409 CONFLICT</code> (hoặc xử lý idempotent) khi vai trò đã được gán.</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="high">
+          <div class="issue-header">
+            <h3 class="issue-title">R-06. Cấu hình CORS sai đặc tả, thiếu method và header</h3>
+            <span class="badge badge-high">Cao</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>Mục 1 (CORS), API #6 (Ghi chú chuyển <code>PUT</code> sang <code>POST</code>).</dd>
+            <dt>Mô tả</dt>
+            <dd>Server trả đồng thời <code>Access-Control-Allow-Origin: *</code> và <code>Access-Control-Allow-Credentials: true</code>; chỉ cho phép <code>GET, POST</code> và không khai báo <code>Access-Control-Allow-Headers</code>. Nhóm né lỗi preflight bằng cách đổi <code>PUT</code>/<code>DELETE</code> thành <code>GET</code>/<code>POST</code>.</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>Đặc tả W3C Fetch/CORS, Uniform Interface, yêu cầu phi chức năng về CORS.</dd>
+            <dt>Hậu quả</dt>
+            <dd>Trình duyệt chặn toàn bộ request có credentials khi origin là <code>*</code>; mọi request có <code>Authorization</code> hoặc <code>Content-Type: application/json</code> đều thất bại ở bước preflight <code>OPTIONS</code>; thiết kế API bị bóp méo theo lỗi cấu hình.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Khai báo đúng origin <code>Access-Control-Allow-Origin: https://admin.example.edu.vn</code> kèm <code>Vary: Origin</code>, bổ sung <code>PUT, PATCH, DELETE, OPTIONS</code> vào <code>Access-Control-Allow-Methods</code> và <code>Authorization, Content-Type</code> vào <code>Access-Control-Allow-Headers</code>, trả <code>204 No Content</code> cho request <code>OPTIONS</code>.</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="high">
+          <div class="issue-header">
+            <h3 class="issue-title">R-07. Vi phạm Stateless, token yếu, thiếu refresh token và thu hồi tức thì</h3>
+            <span class="badge badge-high">Cao</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>Mục 1 (Đăng nhập), API #1, API #2, Mục 4.</dd>
+            <dt>Mô tả</dt>
+            <dd>Server lưu trạng thái đăng nhập trong <code>req.session.currentUser</code> dù vẫn cấp token <code>"a1b2c3d4"</code>; không có hạn dùng (expiry), không có cơ chế làm mới token (FR-01), lưu token trong <code>localStorage</code>.</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>Nguyên tắc REST Stateless, FR-01, BR-07.</dd>
+            <dt>Hậu quả</dt>
+            <dd>Session lưu trong bộ nhớ server gây lỗi khi mở rộng nhiều instance (horizontal scaling); token ngắn 8 ký tự hex dễ bị đoán trúng; token không hết hạn nên kẻ chiếm đoạt dùng được vĩnh viễn.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Loại bỏ <code>req.session</code>. Cấp Access Token dạng JWT ký số (RS256/ES256, TTL 15 phút) chứa <code>sub</code> và <code>permVersion</code>, kết hợp Refresh Token ngẫu nhiên 256-bit (lưu dạng hash trong DB để xoay vòng và thu hồi) qua endpoint <code>POST /v1/auth/refresh</code> và <code>POST /v1/auth/logout</code>.</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="high">
+          <div class="issue-header">
+            <h3 class="issue-title">R-08. Không giới hạn số lần đăng nhập và lộ tồn tại tài khoản</h3>
+            <span class="badge badge-high">Cao</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>API #1 (Đăng nhập).</dd>
+            <dt>Mô tả</dt>
+            <dd>API phân biệt hai thông báo lỗi "Email không tồn tại trong hệ thống" và "Sai mật khẩu", đồng thời không giới hạn số lần thử sai.</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>BR-09 (sai quá 5 lần trong 15 phút bị tạm chặn), yêu cầu phi chức năng Rate Limiting, OWASP API2:2023.</dd>
+            <dt>Hậu quả</dt>
+            <dd>Kẻ tấn công dò danh sách email hợp lệ (Account Enumeration) và chạy brute-force/credential stuffing không bị chặn.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Trả cùng một mã lỗi <code>401 UNAUTHORIZED</code> với thông báo chung "Email hoặc mật khẩu không đúng" cho cả hai trường hợp. Áp dụng rate limit theo cặp <code>(email, IP)</code>: khóa tạm 15 phút sau 5 lần thất bại và trả <code>429 Too Many Requests</code> kèm header <code>Retry-After</code>.</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="high">
+          <div class="issue-header">
+            <h3 class="issue-title">R-09. Không phân trang cho tập dữ liệu lớn (50.000 user và 2 triệu log)</h3>
+            <span class="badge badge-high">Cao</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>API #3 (<code>GET /api/getAllUsers</code>), API #20 (<code>GET /api/audit_logs/</code>).</dd>
+            <dt>Mô tả</dt>
+            <dd>Trả toàn bộ khoảng 50.000 bản ghi user ở #3 và khoảng 2 triệu dòng audit log ở #20 trong một HTTP response duy nhất.</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>FR-03, FR-09, yêu cầu phi chức năng về phân trang, OWASP API4:2023 (Unrestricted Resource Consumption).</dd>
+            <dt>Hậu quả</dt>
+            <dd>Gây quá tải bộ nhớ server, nghẽn băng thông, timeout kết nối, treo trình duyệt khi parse JSON hàng trăm MB và tạo bề mặt tấn công DoS chỉ bằng vài request.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Bắt buộc phân trang với giới hạn tối đa (ví dụ <code>limit</code> mặc định 20, tối đa 100): dùng offset pagination (<code>page</code>, <code>limit</code>) cho <code>GET /v1/users</code> và cursor pagination (<code>cursor</code>, <code>limit</code>) cho <code>GET /v1/audit-logs</code>.</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="high">
+          <div class="issue-header">
+            <h3 class="issue-title">R-10. Lộ stack trace, câu lệnh SQL và thiếu kiểm tra đầu vào</h3>
+            <span class="badge badge-high">Cao</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>API #5 (Tạo user), API #14 (Xóa role).</dd>
+            <dt>Mô tả</dt>
+            <dd>Khi trùng email, thiếu trường <code>email</code> hoặc vướng khóa ngoại, server trả nguyên lỗi MySQL/Node.js gồm <code>ER_DUP_ENTRY</code>, đường dẫn tệp <code>/srv/iam-app/node_modules/...</code>, câu truy vấn <code>sql</code> và lỗi <code>Cannot read properties of undefined</code>.</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>Yêu cầu phi chức năng (thông báo lỗi nhất quán, không lộ thông tin nội bộ), nguyên tắc Input Validation.</dd>
+            <dt>Hậu quả</dt>
+            <dd>Lộ stack công nghệ, tên bảng/cột cơ sở dữ liệu và cấu trúc thư mục server; ứng dụng dễ crash bởi dữ liệu đầu vào thiếu hoặc sai kiểu.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Kiểm tra schema đầu vào ở tầng validation trước khi gọi DB (trả <code>400</code>/<code>422</code>). Bắt ngoại lệ DB tập trung, ánh xạ sang mã lỗi nghiệp vụ (<code>409 EMAIL_ALREADY_EXISTS</code>, <code>409 ROLE_IN_USE</code>) và chỉ ghi stack trace vào log nội bộ server kèm <code>requestId</code>.</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="high">
+          <div class="issue-header">
+            <h3 class="issue-title">R-11. Dùng sai HTTP method, vi phạm tính Safe và Idempotent</h3>
+            <span class="badge badge-high">Cao</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>API #1, #2, #6, #7, #8, #12, #13, #15, #16, #17, #18.</dd>
+            <dt>Mô tả</dt>
+            <dd>Dùng <code>GET</code> để đăng nhập (#1), đăng xuất (#2), xóa user (#7), xóa quyền (#17); dùng <code>POST</code> để đọc danh sách quyền của vai trò (#18); dùng <code>POST</code> thay <code>PATCH</code>/<code>PUT</code> khi sửa user (#6) và sửa role (#13).</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>RFC 9110 (HTTP Semantics: Safe &amp; Idempotent methods), Uniform Interface.</dd>
+            <dt>Hậu quả</dt>
+            <dd>Các thao tác xóa bằng <code>GET</code> có thể bị kích hoạt ngoài ý muốn bởi trình duyệt prefetch, crawler hoặc tấn công CSRF qua thẻ <code>&lt;img src="..."&gt;</code>; thao tác đọc bằng <code>POST</code> (#18) không tận dụng được cache HTTP.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Ánh xạ đúng ngữ nghĩa: <code>GET</code> chỉ đọc (Safe, Idempotent), <code>POST</code> tạo mới/hành động không idempotent, <code>PUT</code> thay thế toàn bộ, <code>PATCH</code> cập nhật một phần, <code>DELETE</code> xóa tài nguyên/liên kết.</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="high">
+          <div class="issue-header">
+            <h3 class="issue-title">R-12. Sai mô hình dữ liệu RBAC và bỏ qua các quy tắc nghiệp vụ cốt lõi</h3>
+            <span class="badge badge-high">Cao</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>Mục 2 (User), API #5, #7, #14, #17, #19 và danh sách API tổng thể.</dd>
+            <dt>Mô tả</dt>
+            <dd>User chỉ lưu một chuỗi <code>"role": "manager"</code> (1-N) và #19 trả một chuỗi đơn, mâu thuẫn với quan hệ N-M của đề và bảng <code>user_role</code> ở #15. API #7 xóa cứng user và cho tự xóa chính mình; API #14 xóa luôn role đang gán hoặc role mặc định; API #5 nhận mật khẩu <code>"123"</code>; API #17 (<code>/roles/3/users/5/permissions/delete/user_edit</code>) xóa quyền khỏi role thông qua 1 user (sai bản chất RBAC). Thiếu hoàn toàn audit log, đổi mật khẩu, xem quyền hiệu lực và xem danh sách user theo vai trò.</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>Mô hình RBAC N-M, FR-01, FR-02, FR-05, FR-07, BR-03, BR-04, BR-05, BR-06, BR-08.</dd>
+            <dt>Hậu quả</dt>
+            <dd>Hệ thống mất quản trị viên cuối cùng, hỏng dữ liệu tham chiếu nhật ký kiểm toán khi xóa cứng user, xóa nhầm quyền của hàng loạt user khác nếu thực thi #17, không truy vết được hành vi bất thường.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Tổ chức quan hệ N-M chuẩn giữa <code>users</code>, <code>roles</code>, <code>permissions</code>; dùng xóa mềm (soft delete) cho user để giữ toàn vẹn audit log; bổ sung kiểm tra BR-03 đến BR-08 ở tầng service; loại bỏ API #17; bổ sung đủ các endpoint còn thiếu theo FR-01 đến FR-09.</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="medium">
+          <div class="issue-header">
+            <h3 class="issue-title">R-13. Lạm dụng HTTP 200 và dùng sai mã trạng thái 401, 403, 409, 500</h3>
+            <span class="badge badge-medium">Trung bình</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>Mục 1 (Quy ước response, Phân quyền), API #1, #4, #5, #14.</dd>
+            <dt>Mô tả</dt>
+            <dd>Mọi API trả HTTP 200 kể cả khi đăng nhập sai (#1) hoặc không tìm thấy user (#4); kiểm tra thiếu quyền lại trả <code>401</code> thay vì <code>403</code>; trùng email (#5), thiếu dữ liệu (#5) và xóa role đang dùng (#14) đều trả <code>500</code>; tạo mới (#5) trả <code>200</code> thay vì <code>201</code>.</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>RFC 9110 (HTTP Status Codes), Uniform Interface.</dd>
+            <dt>Hậu quả</dt>
+            <dd>Client, thư viện HTTP (Fetch/Axios interceptor), CDN và hệ thống giám sát không phân biệt được lỗi xác thực, lỗi phân quyền, lỗi dữ liệu client với sự cố server; response lỗi có thể bị cache nhầm như thành công.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Dùng đúng mã HTTP: <code>201 Created</code> khi tạo mới, <code>204 No Content</code> khi xóa/đăng xuất, <code>400</code>/<code>422</code> cho dữ liệu không hợp lệ, <code>401</code> khi chưa xác thực/token lỗi, <code>403</code> khi đã xác thực nhưng thiếu quyền, <code>404</code> khi không tồn tại, <code>409</code> khi xung đột nghiệp vụ (trùng email, role đang dùng).</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="medium">
+          <div class="issue-header">
+            <h3 class="issue-title">R-14. Thiết kế URI kiểu RPC, không nhất quán và thiếu versioning</h3>
+            <span class="badge badge-medium">Trung bình</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>API #3 đến #21.</dd>
+            <dt>Mô tả</dt>
+            <dd>Đưa động từ vào đường dẫn (<code>/getAllUsers</code>, <code>/createUser</code>, <code>/deleteUser/5</code>, <code>/addRoleToUser</code>, <code>/getPermissionList</code>); lẫn lộn số ít/số nhiều, hoa/thường và trailing slash (<code>/api/role/</code>, <code>/api/Roles/...</code>, <code>/api/audit_logs/</code>); đặt lọc và phân trang trong path (<code>/users/status/active/page/2</code>); tách danh sách, lọc, tìm kiếm user thành 3 endpoint riêng (#3, #9, #10); không có tiền tố phiên bản.</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>Quy tắc thiết kế URI REST (danh từ số nhiều, phân cấp, query cho lọc/sắp xếp/phân trang).</dd>
+            <dt>Hậu quả</dt>
+            <dd>URI khó dự đoán, khó kết hợp nhiều điều kiện lọc cùng lúc (ví dụ vừa tìm theo tên vừa lọc theo trạng thái và vai trò), khó nâng cấp API mà không phá vỡ client cũ.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Chuẩn hóa tiền tố <code>/v1</code>, dùng danh từ số nhiều <code>kebab-case</code> không trailing slash, gộp #3, #9, #10 thành một endpoint duy nhất <code>GET /v1/users?search=&amp;status=&amp;roleId=&amp;page=&amp;limit=</code>.</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="medium">
+          <div class="issue-header">
+            <h3 class="issue-title">R-15. Định dạng JSON, kiểu dữ liệu, tên quyền và Content-Type không nhất quán</h3>
+            <span class="badge badge-medium">Trung bình</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>Mục 2, API #1 đến #21.</dd>
+            <dt>Mô tả</dt>
+            <dd>Cùng một object User trộn 4 kiểu đặt tên (<code>ID</code>, <code>user_name</code>, <code>Email</code>, <code>fullName</code>); <code>is_active</code> là chuỗi <code>"1"</code> thay vì boolean; <code>perms</code> là chuỗi ghép dấu phẩy thay vì mảng; thời gian dùng lẫn <code>"21/10/2026 15:07"</code> và Unix timestamp <code>1760947200</code>; tên quyền trộn <code>user_view</code>, <code>UserDelete</code>, <code>role-manage</code>, <code>viewLog</code>; cấu trúc bọc response đổi liên tục (<code>status</code>, <code>success</code>, <code>result</code>, <code>data</code>, <code>list</code>, chuỗi trần <code>"manager"</code> ở #19, <code>text/plain</code> ở #7).</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>Uniform Interface, yêu cầu nhất quán biểu diễn JSON và dữ liệu JSON UTF-8.</dd>
+            <dt>Hậu quả</dt>
+            <dd>Frontend phải viết logic parse riêng cho từng endpoint, dễ phát sinh lỗi kiểu dữ liệu và sai lệch múi giờ.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Thống nhất toàn bộ JSON dùng <code>camelCase</code>, thời gian chuẩn ISO 8601 UTC, mảng chuẩn cho danh sách quyền/vai trò, tên quyền theo chuẩn <code>resource:action</code>, một cấu trúc envelope duy nhất cho dữ liệu và một cấu trúc duy nhất cho lỗi với <code>Content-Type: application/json; charset=utf-8</code>.</dd>
+          </dl>
+        </article>
+
+        <article class="issue-item" data-severity="low">
+          <div class="issue-header">
+            <h3 class="issue-title">R-16. Lỗi xử lý response và ngoại lệ ở mã nguồn frontend mẫu</h3>
+            <span class="badge badge-low">Thấp</span>
+          </div>
+          <dl class="issue-dl">
+            <dt>Vị trí</dt>
+            <dd>Mục 4 (<code>deleteUser</code>, <code>loadUsers</code>).</dd>
+            <dt>Mô tả</dt>
+            <dd><code>deleteUser</code> gọi <code>res.json()</code> trong khi API #7 trả <code>text/plain</code> ("Xóa thành công") và không kiểm tra <code>res.ok</code> hay bắt lỗi mạng; <code>loadUsers</code> gọi <code>JSON.parse(localStorage.getItem("user")).role</code> mà không kiểm tra <code>null</code>, đồng thời vẫn chạy <code>renderTable(data)</code> sau nhánh <code>if (data.success == false)</code> do thiếu <code>return</code>.</dd>
+            <dt>Nguyên tắc vi phạm</dt>
+            <dd>Xử lý lỗi HTTP chuẩn phía client.</dd>
+            <dt>Hậu quả</dt>
+            <dd><code>deleteUser</code> luôn ném <code>SyntaxError</code> nên không chạy nhánh xóa dòng trên bảng; <code>loadUsers</code> ném <code>TypeError</code> khi chưa đăng nhập hoặc cố render object lỗi như mảng dữ liệu.</dd>
+            <dt>Cách sửa</dt>
+            <dd>Dùng <code>DELETE /v1/users/{id}</code> trả <code>204 No Content</code> (không gọi <code>res.json()</code> trên 204), kiểm tra <code>res.ok</code> trước khi đọc body, thêm <code>try/catch</code> và <code>return</code> sau khi xử lý lỗi.</dd>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- NHIỆM VỤ 2: ĐẶC TẢ THIẾT KẾ WEB API IAM PORTAL                     -->
+    <!-- ================================================================== -->
+    <section id="nhiem-vu-2" class="report-section">
+      <h2>2. Đặc tả thiết kế Web API hệ thống IAM Portal</h2>
+
+      <!-- 2.1 Tài nguyên và sơ đồ quan hệ -->
+      <h3 id="nv2-1">2.1 Danh sách tài nguyên và sơ đồ quan hệ</h3>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tài nguyên</th>
+              <th>URI gốc</th>
+              <th>Thuộc tính chính</th>
+              <th>Quan hệ và ràng buộc</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>User</td>
+              <td class="cell-mono">/v1/users</td>
+              <td><code>id</code> (UUID), <code>email</code> (unique), <code>passwordHash</code> (chỉ nội bộ), <code>fullName</code>, <code>phone</code>, <code>status</code> (<code>active</code> | <code>locked</code>), <code>permVersion</code>, <code>failedLoginCount</code>, <code>lockedUntil</code>, <code>deletedAt</code>, <code>createdAt</code>, <code>updatedAt</code>, <code>lastLoginAt</code></td>
+              <td>N:M với Role qua <code>user_roles</code>; 1:N với RefreshToken; 1:N với AuditLog (vai trò actor). Xóa mềm (<code>deletedAt</code>) để giữ tham chiếu lịch sử kiểm toán (BR-08).</td>
+            </tr>
+            <tr>
+              <td>Me (Alias hồ sơ cá nhân)</td>
+              <td class="cell-mono">/v1/me</td>
+              <td>Ánh xạ tới bản ghi User của chính chủ thể trong Access Token, kèm mảng <code>roles</code> và <code>effectivePermissions</code>.</td>
+              <td>Phục vụ FR-02; ngăn lỗi IDOR bằng cách không nhận <code>userId</code> từ client.</td>
+            </tr>
+            <tr>
+              <td>Role</td>
+              <td class="cell-mono">/v1/roles</td>
+              <td><code>id</code> (UUID), <code>code</code> (unique), <code>name</code>, <code>description</code>, <code>isSystem</code> (boolean), <code>createdAt</code>, <code>updatedAt</code></td>
+              <td>N:M với User; N:M với Permission qua <code>role_permissions</code>. Khi <code>isSystem = true</code>, cấm xóa và cấm sửa tập quyền (BR-05). Cấm xóa nếu còn bản ghi trong <code>user_roles</code> (BR-06).</td>
+            </tr>
+            <tr>
+              <td>Permission</td>
+              <td class="cell-mono">/v1/permissions</td>
+              <td><code>code</code> (PK, mẫu <code>resource:action</code>), <code>resource</code>, <code>action</code>, <code>description</code></td>
+              <td>Danh mục cố định do hệ thống seed sẵn, chỉ đọc qua API (FR-08).</td>
+            </tr>
+            <tr>
+              <td>RefreshToken</td>
+              <td class="cell-mono">/v1/auth/*</td>
+              <td><code>id</code> (UUID), <code>userId</code> (FK), <code>tokenHash</code>, <code>expiresAt</code>, <code>revokedAt</code>, <code>createdAt</code>, <code>userAgent</code>, <code>ipAddress</code></td>
+              <td>N:1 với User. Phục vụ làm mới Access Token theo cơ chế xoay vòng (rotation) và thu hồi khi đăng xuất, đổi mật khẩu hoặc khóa tài khoản.</td>
+            </tr>
+            <tr>
+              <td>AuditLog</td>
+              <td class="cell-mono">/v1/audit-logs</td>
+              <td><code>id</code> (ULID/UUIDv7), <code>actorId</code> (FK nullable), <code>actorEmail</code>, <code>action</code>, <code>targetType</code>, <code>targetId</code>, <code>status</code> (<code>success</code> | <code>failure</code>), <code>metadata</code> (JSON), <code>ipAddress</code>, <code>createdAt</code></td>
+              <td>Chỉ ghi (append-only) từ tầng service trên mọi thao tác thay đổi dữ liệu và đăng nhập thất bại (BR-08); chỉ đọc qua API.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="diagram-figure">
+        <div class="diagram-scroll">
+          <svg viewBox="0 0 840 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ quan hệ tài nguyên IAM Portal RBAC">
+            <defs>
+              <marker id="erd-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+              </marker>
+            </defs>
+
+            <!-- User -->
+            <rect x="20" y="24" width="205" height="174" rx="4" fill="#FFFFFF" stroke="#315C4C" stroke-width="1.5" />
+            <rect x="20" y="24" width="205" height="30" rx="4" fill="#315C4C" />
+            <text x="122" y="44" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif" font-size="12.5" font-weight="600">users (User)</text>
+            <text x="32" y="72" fill="#181817" font-family="JetBrains Mono, monospace" font-size="11">PK id : uuid</text>
+            <text x="32" y="90" fill="#181817" font-family="JetBrains Mono, monospace" font-size="11">UQ email : varchar</text>
+            <text x="32" y="108" fill="#66645F" font-family="JetBrains Mono, monospace" font-size="11">   password_hash : text</text>
+            <text x="32" y="126" fill="#181817" font-family="JetBrains Mono, monospace" font-size="11">   full_name, phone</text>
+            <text x="32" y="144" fill="#181817" font-family="JetBrains Mono, monospace" font-size="11">   status : active|locked</text>
+            <text x="32" y="162" fill="#181817" font-family="JetBrains Mono, monospace" font-size="11">   perm_version : int</text>
+            <text x="32" y="180" fill="#66645F" font-family="JetBrains Mono, monospace" font-size="11">   deleted_at, created_at</text>
+
+            <!-- user_roles -->
+            <rect x="275" y="48" width="145" height="86" rx="4" fill="#F6F6F4" stroke="#66645F" stroke-width="1.2" />
+            <rect x="275" y="48" width="145" height="26" rx="4" fill="#475569" />
+            <text x="347" y="65" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600">user_roles</text>
+            <text x="285" y="92" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">PK,FK user_id</text>
+            <text x="285" y="109" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">PK,FK role_id</text>
+            <text x="285" y="125" fill="#66645F" font-family="JetBrains Mono, monospace" font-size="10.5">      assigned_at</text>
+
+            <!-- Role -->
+            <rect x="468" y="24" width="170" height="136" rx="4" fill="#FFFFFF" stroke="#315C4C" stroke-width="1.5" />
+            <rect x="468" y="24" width="170" height="30" rx="4" fill="#315C4C" />
+            <text x="553" y="44" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif" font-size="12.5" font-weight="600">roles (Role)</text>
+            <text x="479" y="72" fill="#181817" font-family="JetBrains Mono, monospace" font-size="11">PK id : uuid</text>
+            <text x="479" y="90" fill="#181817" font-family="JetBrains Mono, monospace" font-size="11">UQ code : varchar</text>
+            <text x="479" y="108" fill="#181817" font-family="JetBrains Mono, monospace" font-size="11">   name : varchar</text>
+            <text x="479" y="126" fill="#181817" font-family="JetBrains Mono, monospace" font-size="11">   is_system : bool</text>
+            <text x="479" y="144" fill="#66645F" font-family="JetBrains Mono, monospace" font-size="11">   created_at</text>
+
+            <!-- role_permissions -->
+            <rect x="480" y="206" width="146" height="72" rx="4" fill="#F6F6F4" stroke="#66645F" stroke-width="1.2" />
+            <rect x="480" y="206" width="146" height="24" rx="4" fill="#475569" />
+            <text x="553" y="222" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">role_permissions</text>
+            <text x="490" y="246" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">PK,FK role_id</text>
+            <text x="490" y="264" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">PK,FK perm_code</text>
+
+            <!-- Permission -->
+            <rect x="668" y="188" width="154" height="108" rx="4" fill="#FFFFFF" stroke="#315C4C" stroke-width="1.5" />
+            <rect x="668" y="188" width="154" height="28" rx="4" fill="#315C4C" />
+            <text x="745" y="207" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif" font-size="12" font-weight="600">permissions</text>
+            <text x="678" y="234" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">PK code : varchar</text>
+            <text x="678" y="252" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">   resource</text>
+            <text x="678" y="270" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">   action</text>
+            <text x="678" y="286" fill="#66645F" font-family="JetBrains Mono, monospace" font-size="10.5">   description</text>
+
+            <!-- RefreshToken -->
+            <rect x="20" y="274" width="205" height="130" rx="4" fill="#FFFFFF" stroke="#475569" stroke-width="1.4" />
+            <rect x="20" y="274" width="205" height="28" rx="4" fill="#475569" />
+            <text x="122" y="292" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif" font-size="12" font-weight="600">refresh_tokens</text>
+            <text x="32" y="320" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">PK id : uuid</text>
+            <text x="32" y="338" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">FK user_id : uuid</text>
+            <text x="32" y="356" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">UQ token_hash : text</text>
+            <text x="32" y="374" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">   expires_at : timestamptz</text>
+            <text x="32" y="392" fill="#66645F" font-family="JetBrains Mono, monospace" font-size="10.5">   revoked_at : timestamptz</text>
+
+            <!-- AuditLog -->
+            <rect x="265" y="274" width="192" height="130" rx="4" fill="#FFFFFF" stroke="#475569" stroke-width="1.4" />
+            <rect x="265" y="274" width="192" height="28" rx="4" fill="#475569" />
+            <text x="361" y="292" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif" font-size="12" font-weight="600">audit_logs</text>
+            <text x="276" y="320" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">PK id : ulid</text>
+            <text x="276" y="338" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">FK actor_id : uuid (null)</text>
+            <text x="276" y="356" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">   action, status</text>
+            <text x="276" y="374" fill="#181817" font-family="JetBrains Mono, monospace" font-size="10.5">   target_type, target_id</text>
+            <text x="276" y="392" fill="#66645F" font-family="JetBrains Mono, monospace" font-size="10.5">   metadata, created_at</text>
+
+            <!-- Relationship lines -->
+            <!-- User 1..N user_roles -->
+            <line x1="225" y1="90" x2="273" y2="90" stroke="#475569" stroke-width="1.4" marker-end="url(#erd-arrow)" />
+            <text x="234" y="83" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">1</text>
+            <text x="256" y="83" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">N</text>
+
+            <!-- Role 1..N user_roles -->
+            <line x1="468" y1="90" x2="422" y2="90" stroke="#475569" stroke-width="1.4" marker-end="url(#erd-arrow)" />
+            <text x="454" y="83" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">1</text>
+            <text x="428" y="83" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">N</text>
+
+            <!-- Role 1..N role_permissions -->
+            <line x1="553" y1="160" x2="553" y2="204" stroke="#475569" stroke-width="1.4" marker-end="url(#erd-arrow)" />
+            <text x="560" y="176" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">1</text>
+            <text x="560" y="198" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">N</text>
+
+            <!-- Permission 1..N role_permissions -->
+            <line x1="668" y1="242" x2="628" y2="242" stroke="#475569" stroke-width="1.4" marker-end="url(#erd-arrow)" />
+            <text x="656" y="235" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">1</text>
+            <text x="634" y="235" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">N</text>
+
+            <!-- User 1..N RefreshToken -->
+            <line x1="122" y1="198" x2="122" y2="272" stroke="#475569" stroke-width="1.4" marker-end="url(#erd-arrow)" />
+            <text x="129" y="216" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">1</text>
+            <text x="129" y="264" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">N</text>
+
+            <!-- User 1..N AuditLog -->
+            <path d="M 190 198 V 236 H 361 V 272" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#erd-arrow)" />
+            <text x="197" y="216" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">0..1</text>
+            <text x="368" y="264" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10">N</text>
+          </svg>
+        </div>
+        <figcaption class="diagram-caption">Hình 1: Sơ đồ thực thể quan hệ (ERD) của hệ thống IAM Portal</figcaption>
+      </figure>
+
+      <p>
+        Để đáp ứng BR-07 (thu hồi vai trò hoặc quyền có hiệu lực ngay lập tức mà vẫn giữ tính stateless ở tầng ứng dụng), mỗi Access Token JWT có thời hạn 15 phút và chỉ chứa định danh <code>sub</code> cùng <code>permVersion</code>. Khi gán/gỡ vai trò, khóa tài khoản hoặc sửa tập quyền của vai trò, server tăng <code>perm_version</code> của người dùng liên quan và xóa mục cache quyền trong Redis. Middleware phân quyền đối chiếu trạng thái hoạt động và tập quyền hiệu lực theo <code>sub</code> (đọc từ cache hoặc DB) ở mỗi request, nên quyền bị thu hồi mất hiệu lực ngay ở request kế tiếp.
+      </p>
+
+      <!-- 2.2 Quy ước chung -->
+      <h3 id="nv2-2">2.2 Quy ước chung</h3>
+
+      <h4>URI và Versioning</h4>
+      <ul class="report-list">
+        <li>Base URL: <code>https://api.iam.example.edu.vn/v1</code> (từ chối HTTP thuần, chỉ nhận HTTPS).</li>
+        <li>Đường dẫn dùng danh từ số nhiều, chữ thường, phân tách từ bằng dấu gạch ngang (<code>/v1/audit-logs</code>), không có dấu gạch chéo cuối.</li>
+        <li>Định danh tài nguyên đặt trong path (<code>/v1/users/{userId}</code>); tham số lọc, tìm kiếm, sắp xếp và phân trang đặt trong query string.</li>
+      </ul>
+
+      <h4>HTTP Method và tính chất</h4>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Mục đích sử dụng trong IAM Portal</th>
+              <th class="cell-center">Safe</th>
+              <th class="cell-center">Idempotent</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="method-tag method-get">GET</span></td>
+              <td>Đọc danh sách hoặc chi tiết tài nguyên (user, role, permission, audit log, hồ sơ cá nhân).</td>
+              <td class="cell-center">Có</td>
+              <td class="cell-center">Có</td>
+            </tr>
+            <tr>
+              <td><span class="method-tag method-post">POST</span></td>
+              <td>Tạo tài nguyên mới (user, role), gán vai trò, đăng nhập, làm mới token, đăng xuất.</td>
+              <td class="cell-center">Không</td>
+              <td class="cell-center">Không</td>
+            </tr>
+            <tr>
+              <td><span class="method-tag method-put">PUT</span></td>
+              <td>Thay thế toàn bộ tập con tài nguyên: cập nhật toàn bộ tập quyền của một vai trò (<code>PUT /v1/roles/{roleId}/permissions</code>), đổi mật khẩu cá nhân.</td>
+              <td class="cell-center">Không</td>
+              <td class="cell-center">Có</td>
+            </tr>
+            <tr>
+              <td><span class="method-tag method-patch">PATCH</span></td>
+              <td>Cập nhật một phần thuộc tính của user, role, hồ sơ cá nhân hoặc trạng thái khóa/mở khóa (chỉ sửa trường có mặt trong body).</td>
+              <td class="cell-center">Không</td>
+              <td class="cell-center">Có</td>
+            </tr>
+            <tr>
+              <td><span class="method-tag method-delete">DELETE</span></td>
+              <td>Xóa mềm user, xóa role không sử dụng, gỡ một vai trò khỏi user.</td>
+              <td class="cell-center">Không</td>
+              <td class="cell-center">Có</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Định dạng JSON, cấu trúc phản hồi và lỗi</h4>
+      <p>
+        Toàn bộ payload dùng <code>Content-Type: application/json; charset=utf-8</code>, khóa đặt theo <code>camelCase</code>, thời gian theo ISO 8601 UTC (<code>2026-10-21T08:07:00Z</code>), giá trị luận lý dùng <code>true</code>/<code>false</code>, danh sách luôn là mảng JSON (trả <code>[]</code> khi rỗng).
+      </p>
+
+      <div class="code-pair">
+        <div class="code-block">
+          <div class="code-header">
+            <span>Response thành công (đơn lẻ &amp; danh sách)</span>
+            <button type="button" class="copy-btn no-print">Sao chép</button>
+          </div>
+          <pre class="code-snippet"><code>// Tài nguyên đơn lẻ
+{
+  "data": { ... }
+}
+
+// Danh sách phân trang Offset (/users, /roles)
+{
+  "data": [ ... ],
+  "pagination": {
+    "page": 1,
+    "limit": 20,
+    "totalItems": 48250,
+    "totalPages": 2413
+  }
+}
+
+// Danh sách phân trang Cursor (/audit-logs)
+{
+  "data": [ ... ],
+  "pagination": {
+    "limit": 50,
+    "nextCursor": "01JB9K8X2M7Q4Z1P6R9T0W3V5Y",
+    "hasMore": true
+  }
+}</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>Cấu trúc lỗi thống nhất (4xx / 5xx)</span>
+            <button type="button" class="copy-btn no-print">Sao chép</button>
+          </div>
+          <pre class="code-snippet"><code>{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Dữ liệu đầu vào không hợp lệ.",
+    "details": [
+      {
+        "field": "email",
+        "reason": "Định dạng email không hợp lệ."
+      }
+    ],
+    "requestId": "req_01JB9K92P3X4",
+    "timestamp": "2026-10-21T08:15:30Z"
+  }
+}</code></pre>
+        </div>
+      </div>
+
+      <h4>Phân trang, Header chuẩn và Mã trạng thái HTTP</h4>
+      <p>
+        Endpoint <code>/v1/users</code> và <code>/v1/roles</code> dùng offset pagination (<code>page</code> mặc định 1, <code>limit</code> mặc định 20, tối đa 100) để hỗ trợ nhảy trang trên giao diện quản trị. Endpoint <code>/v1/audit-logs</code> (hàng triệu bản ghi chỉ thêm mới) dùng cursor pagination theo khóa thời gian tăng dần (ULID) nhằm tránh suy giảm hiệu năng truy vấn khi offset lớn.
+      </p>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Header</th>
+              <th>Chiều</th>
+              <th>Ý nghĩa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-mono">Authorization: Bearer &lt;jwt&gt;</td>
+              <td>Request</td>
+              <td>Access Token xác thực cho mọi endpoint trừ <code>/auth/login</code> và <code>/auth/refresh</code>.</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">Content-Type / Accept</td>
+              <td>Request / Response</td>
+              <td><code>application/json; charset=utf-8</code>.</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">X-Request-Id</td>
+              <td>Request / Response</td>
+              <td>Mã truy vết request phục vụ đối chiếu log lỗi giữa frontend và backend.</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">RateLimit-Limit / Remaining / Reset</td>
+              <td>Response</td>
+              <td>Giới hạn tần suất hiện tại, số lượt còn lại và số giây đến khi làm mới cửa sổ.</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">Retry-After</td>
+              <td>Response (429)</td>
+              <td>Số giây client cần chờ trước khi gửi lại request.</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">Cache-Control / ETag / If-None-Match</td>
+              <td>Request / Response</td>
+              <td>Kiểm soát lưu đệm và xác thực điều kiện (304 Not Modified).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Mã HTTP</th>
+              <th>Tình huống áp dụng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-mono">200 OK</td>
+              <td>Đọc dữ liệu thành công, cập nhật (<code>PATCH</code>/<code>PUT</code>) thành công, đăng nhập/làm mới token thành công.</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">201 Created</td>
+              <td>Tạo mới user, role hoặc gán vai trò thành công; trả kèm header <code>Location</code> khi tạo tài nguyên mới.</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">204 No Content</td>
+              <td>Xóa user, xóa role, gỡ vai trò, đăng xuất hoặc đổi mật khẩu thành công, không trả body.</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">304 Not Modified</td>
+              <td>Tài nguyên không đổi khớp với <code>If-None-Match</code> (áp dụng cho <code>GET /v1/permissions</code>).</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">400 Bad Request</td>
+              <td>JSON sai cú pháp, thiếu trường bắt buộc, sai kiểu dữ liệu hoặc tham số query không hợp lệ.</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">401 Unauthorized</td>
+              <td>Thiếu token, token sai chữ ký/hết hạn/đã thu hồi, sai email hoặc mật khẩu khi đăng nhập.</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">403 Forbidden</td>
+              <td>Đã xác thực nhưng thiếu quyền, vi phạm BR-02 (leo thang quyền), BR-03 (tự xóa/khóa/gỡ vai trò), BR-05 (sửa/xóa vai trò mặc định), hoặc tài khoản đang bị khóa (BR-09).</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">404 Not Found</td>
+              <td><code>userId</code>, <code>roleId</code> hoặc liên kết <code>userId</code>/<code>roleId</code> không tồn tại (hoặc user đã bị xóa mềm).</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">409 Conflict</td>
+              <td>Xung đột trạng thái/ràng buộc: trùng email hoặc mã vai trò (BR-01), vai trò đã được gán cho user, xóa vai trò đang có user sử dụng (BR-06), thao tác làm mất quản trị viên tối cao cuối cùng (BR-04).</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">422 Unprocessable Entity</td>
+              <td>Cú pháp JSON đúng nhưng dữ liệu vi phạm quy tắc nghiệp vụ (mật khẩu yếu, mã quyền không tồn tại trong danh mục).</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">429 Too Many Requests</td>
+              <td>Vượt ngưỡng giới hạn tần suất chung hoặc đăng nhập sai quá 5 lần trong 15 phút (BR-09).</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">500 Internal Server Error</td>
+              <td>Lỗi không lường trước phía server; chỉ trả thông báo chung kèm <code>requestId</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 2.3 Danh mục quyền và ma trận vai trò mặc định -->
+      <h3 id="nv2-3">2.3 Danh mục quyền và ma trận vai trò mặc định</h3>
+
+      <p>
+        Hệ thống có 13 quyền cố định (FR-08) và 4 vai trò mặc định gắn cờ <code>isSystem: true</code> (BR-05). Các thao tác tự phục vụ trên <code>/v1/me</code> (xem/sửa hồ sơ cá nhân, đổi mật khẩu) áp dụng mặc định cho mọi tài khoản đã xác thực ở trạng thái <code>active</code>.
+      </p>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Mã quyền</th>
+              <th>Mô tả</th>
+              <th class="cell-center">SUPER_ADMIN</th>
+              <th class="cell-center">USER_MANAGER</th>
+              <th class="cell-center">AUDITOR</th>
+              <th class="cell-center">MEMBER</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-mono">users:read</td>
+              <td>Xem danh sách, chi tiết, vai trò và quyền hiệu lực của user</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-no">-</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">users:create</td>
+              <td>Tạo tài khoản người dùng mới</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-no">-</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">users:update</td>
+              <td>Cập nhật thông tin tài khoản người dùng</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-no">-</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">users:lock</td>
+              <td>Khóa hoặc mở khóa tài khoản người dùng</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-no">-</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">users:delete</td>
+              <td>Xóa mềm tài khoản người dùng</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-no">-</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">users:assign_roles</td>
+              <td>Gán và gỡ vai trò cho người dùng (bị giới hạn bởi BR-02)</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-yes">Có*</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-no">-</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">roles:read</td>
+              <td>Xem danh sách, chi tiết, tập quyền và user thuộc vai trò</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-no">-</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">roles:create</td>
+              <td>Tạo vai trò mới</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-no">-</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">roles:update</td>
+              <td>Sửa tên và mô tả vai trò (trừ vai trò hệ thống)</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-no">-</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">roles:delete</td>
+              <td>Xóa vai trò tùy chỉnh không có người dùng</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-no">-</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">roles:assign_permissions</td>
+              <td>Cập nhật tập quyền của vai trò (bị giới hạn bởi BR-02, BR-05)</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-no">-</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">permissions:read</td>
+              <td>Xem danh mục quyền cố định của hệ thống</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-no">-</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">audit_logs:read</td>
+              <td>Xem và lọc nhật ký kiểm toán hệ thống</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-no">-</td>
+              <td class="cell-center perm-yes">Có</td>
+              <td class="cell-center perm-no">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Ghi chú (*): Theo BR-02, <code>USER_MANAGER</code> chỉ được gán hoặc gỡ các vai trò có tập quyền nằm gọn trong tập quyền hiệu lực của mình (ví dụ <code>MEMBER</code> hoặc vai trò tùy chỉnh chỉ gồm quyền đọc/quản lý user), không được gán <code>SUPER_ADMIN</code> hay <code>AUDITOR</code> (vì <code>USER_MANAGER</code> không có quyền <code>audit_logs:read</code>).
+      </p>
+
+      <!-- 2.4 Bảng tổng hợp endpoint -->
+      <h3 id="nv2-4">2.4 Bảng tổng hợp endpoint</h3>
+
+      <div class="filter-bar no-print" role="region" aria-label="Lọc bảng endpoint">
+        <div class="filter-group">
+          <button type="button" class="filter-btn is-active" data-group-filter="all" aria-pressed="true">Tất cả nhóm</button>
+          <button type="button" class="filter-btn" data-group-filter="auth" aria-pressed="false">Auth</button>
+          <button type="button" class="filter-btn" data-group-filter="me" aria-pressed="false">Me</button>
+          <button type="button" class="filter-btn" data-group-filter="users" aria-pressed="false">Users</button>
+          <button type="button" class="filter-btn" data-group-filter="roles" aria-pressed="false">Roles</button>
+          <button type="button" class="filter-btn" data-group-filter="permissions" aria-pressed="false">Permissions</button>
+          <button type="button" class="filter-btn" data-group-filter="audit" aria-pressed="false">Audit Logs</button>
+        </div>
+        <div class="filter-group">
+          <button type="button" class="filter-btn is-active" data-method-filter="all" aria-pressed="true">Mọi Method</button>
+          <button type="button" class="filter-btn" data-method-filter="GET" aria-pressed="false">GET</button>
+          <button type="button" class="filter-btn" data-method-filter="POST" aria-pressed="false">POST</button>
+          <button type="button" class="filter-btn" data-method-filter="PUT" aria-pressed="false">PUT</button>
+          <button type="button" class="filter-btn" data-method-filter="PATCH" aria-pressed="false">PATCH</button>
+          <button type="button" class="filter-btn" data-method-filter="DELETE" aria-pressed="false">DELETE</button>
+        </div>
+        <span id="endpoint-count" class="filter-count">Hiển thị 26 / 26 endpoint</span>
+      </div>
+
+      <div class="table-wrap">
+        <table id="endpoint-table" class="data-table">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>URI</th>
+              <th>Mô tả (FR)</th>
+              <th>Quyền yêu cầu</th>
+              <th class="cell-center">Mã thành công</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-group="auth" data-method="POST">
+              <td><span class="method-tag method-post">POST</span></td>
+              <td class="cell-mono">/v1/auth/login</td>
+              <td>Đăng nhập bằng email và mật khẩu (FR-01)</td>
+              <td>Công khai</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="auth" data-method="POST">
+              <td><span class="method-tag method-post">POST</span></td>
+              <td class="cell-mono">/v1/auth/refresh</td>
+              <td>Làm mới Access Token bằng Refresh Token (FR-01)</td>
+              <td>Refresh Token hợp lệ</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="auth" data-method="POST">
+              <td><span class="method-tag method-post">POST</span></td>
+              <td class="cell-mono">/v1/auth/logout</td>
+              <td>Thu hồi Refresh Token phiên hiện tại (FR-01)</td>
+              <td>Đã đăng nhập</td>
+              <td class="cell-center cell-mono">204</td>
+            </tr>
+            <tr data-group="me" data-method="GET">
+              <td><span class="method-tag method-get">GET</span></td>
+              <td class="cell-mono">/v1/me</td>
+              <td>Xem hồ sơ cá nhân kèm vai trò và quyền hiệu lực (FR-02)</td>
+              <td>Đã đăng nhập</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="me" data-method="PATCH">
+              <td><span class="method-tag method-patch">PATCH</span></td>
+              <td class="cell-mono">/v1/me</td>
+              <td>Cập nhật họ tên và số điện thoại cá nhân (FR-02)</td>
+              <td>Đã đăng nhập</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="me" data-method="PUT">
+              <td><span class="method-tag method-put">PUT</span></td>
+              <td class="cell-mono">/v1/me/password</td>
+              <td>Đổi mật khẩu cá nhân và thu hồi các phiên khác (FR-02)</td>
+              <td>Đã đăng nhập</td>
+              <td class="cell-center cell-mono">204</td>
+            </tr>
+            <tr data-group="users" data-method="GET">
+              <td><span class="method-tag method-get">GET</span></td>
+              <td class="cell-mono">/v1/users</td>
+              <td>Danh sách người dùng: tìm kiếm, lọc, sắp xếp, phân trang (FR-03)</td>
+              <td class="cell-mono">users:read</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="users" data-method="POST">
+              <td><span class="method-tag method-post">POST</span></td>
+              <td class="cell-mono">/v1/users</td>
+              <td>Tạo tài khoản người dùng mới (FR-04)</td>
+              <td class="cell-mono">users:create</td>
+              <td class="cell-center cell-mono">201</td>
+            </tr>
+            <tr data-group="users" data-method="GET">
+              <td><span class="method-tag method-get">GET</span></td>
+              <td class="cell-mono">/v1/users/{userId}</td>
+              <td>Xem chi tiết một người dùng (FR-04)</td>
+              <td class="cell-mono">users:read</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="users" data-method="PATCH">
+              <td><span class="method-tag method-patch">PATCH</span></td>
+              <td class="cell-mono">/v1/users/{userId}</td>
+              <td>Cập nhật họ tên, số điện thoại của người dùng (FR-04)</td>
+              <td class="cell-mono">users:update</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="users" data-method="PATCH">
+              <td><span class="method-tag method-patch">PATCH</span></td>
+              <td class="cell-mono">/v1/users/{userId}/status</td>
+              <td>Khóa hoặc mở khóa tài khoản người dùng (FR-04)</td>
+              <td class="cell-mono">users:lock</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="users" data-method="DELETE">
+              <td><span class="method-tag method-delete">DELETE</span></td>
+              <td class="cell-mono">/v1/users/{userId}</td>
+              <td>Xóa mềm tài khoản người dùng (FR-04)</td>
+              <td class="cell-mono">users:delete</td>
+              <td class="cell-center cell-mono">204</td>
+            </tr>
+            <tr data-group="users" data-method="GET">
+              <td><span class="method-tag method-get">GET</span></td>
+              <td class="cell-mono">/v1/users/{userId}/roles</td>
+              <td>Xem danh sách vai trò của một người dùng (FR-05)</td>
+              <td class="cell-mono">users:read</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="users" data-method="POST">
+              <td><span class="method-tag method-post">POST</span></td>
+              <td class="cell-mono">/v1/users/{userId}/roles</td>
+              <td>Gán một vai trò cho người dùng (FR-05)</td>
+              <td class="cell-mono">users:assign_roles</td>
+              <td class="cell-center cell-mono">201</td>
+            </tr>
+            <tr data-group="users" data-method="DELETE">
+              <td><span class="method-tag method-delete">DELETE</span></td>
+              <td class="cell-mono">/v1/users/{userId}/roles/{roleId}</td>
+              <td>Gỡ một vai trò khỏi người dùng (FR-05)</td>
+              <td class="cell-mono">users:assign_roles</td>
+              <td class="cell-center cell-mono">204</td>
+            </tr>
+            <tr data-group="users" data-method="GET">
+              <td><span class="method-tag method-get">GET</span></td>
+              <td class="cell-mono">/v1/users/{userId}/permissions</td>
+              <td>Xem tập quyền hiệu lực (hợp của các vai trò) của người dùng (FR-05)</td>
+              <td class="cell-mono">users:read</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="roles" data-method="GET">
+              <td><span class="method-tag method-get">GET</span></td>
+              <td class="cell-mono">/v1/roles</td>
+              <td>Xem danh sách vai trò có phân trang (FR-06)</td>
+              <td class="cell-mono">roles:read</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="roles" data-method="POST">
+              <td><span class="method-tag method-post">POST</span></td>
+              <td class="cell-mono">/v1/roles</td>
+              <td>Tạo vai trò tùy chỉnh mới (FR-06)</td>
+              <td class="cell-mono">roles:create</td>
+              <td class="cell-center cell-mono">201</td>
+            </tr>
+            <tr data-group="roles" data-method="GET">
+              <td><span class="method-tag method-get">GET</span></td>
+              <td class="cell-mono">/v1/roles/{roleId}</td>
+              <td>Xem chi tiết vai trò kèm số lượng người dùng (FR-06)</td>
+              <td class="cell-mono">roles:read</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="roles" data-method="PATCH">
+              <td><span class="method-tag method-patch">PATCH</span></td>
+              <td class="cell-mono">/v1/roles/{roleId}</td>
+              <td>Cập nhật tên và mô tả vai trò (FR-06)</td>
+              <td class="cell-mono">roles:update</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="roles" data-method="DELETE">
+              <td><span class="method-tag method-delete">DELETE</span></td>
+              <td class="cell-mono">/v1/roles/{roleId}</td>
+              <td>Xóa vai trò tùy chỉnh (FR-06)</td>
+              <td class="cell-mono">roles:delete</td>
+              <td class="cell-center cell-mono">204</td>
+            </tr>
+            <tr data-group="roles" data-method="GET">
+              <td><span class="method-tag method-get">GET</span></td>
+              <td class="cell-mono">/v1/roles/{roleId}/permissions</td>
+              <td>Xem tập quyền của một vai trò (FR-07)</td>
+              <td class="cell-mono">roles:read</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="roles" data-method="PUT">
+              <td><span class="method-tag method-put">PUT</span></td>
+              <td class="cell-mono">/v1/roles/{roleId}/permissions</td>
+              <td>Thay thế toàn bộ tập quyền của vai trò (FR-07)</td>
+              <td class="cell-mono">roles:assign_permissions</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="roles" data-method="GET">
+              <td><span class="method-tag method-get">GET</span></td>
+              <td class="cell-mono">/v1/roles/{roleId}/users</td>
+              <td>Xem danh sách người dùng đang mang vai trò có phân trang (FR-07)</td>
+              <td class="cell-mono">roles:read</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="permissions" data-method="GET">
+              <td><span class="method-tag method-get">GET</span></td>
+              <td class="cell-mono">/v1/permissions</td>
+              <td>Xem danh mục quyền cố định của hệ thống (FR-08)</td>
+              <td class="cell-mono">permissions:read</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+            <tr data-group="audit" data-method="GET">
+              <td><span class="method-tag method-get">GET</span></td>
+              <td class="cell-mono">/v1/audit-logs</td>
+              <td>Xem và lọc nhật ký kiểm toán với phân trang cursor (FR-09)</td>
+              <td class="cell-mono">audit_logs:read</td>
+              <td class="cell-center cell-mono">200</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 2.5 Đặc tả chi tiết 10 endpoint -->
+      <h3 id="nv2-5">2.5 Đặc tả chi tiết 10 endpoint</h3>
+
+      <!-- Endpoint 1 -->
+      <article class="endpoint-spec">
+        <div class="endpoint-spec-head">
+          <span class="method-tag method-post">POST</span>
+          <span class="endpoint-uri">/v1/auth/login</span>
+          <span class="endpoint-name">1. Đăng nhập (Bắt buộc)</span>
+        </div>
+        <div class="endpoint-meta">
+          <span>Quyền: Công khai</span>
+          <span>Quy tắc: BR-08 (ghi log khi thất bại), BR-09 (chặn tài khoản khóa, khóa tạm sau 5 lần sai / 15 phút)</span>
+        </div>
+        <div class="code-pair">
+          <div class="code-block">
+            <div class="code-header">
+              <span>Request</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>POST /v1/auth/login HTTP/1.1
+Host: api.iam.example.edu.vn
+Content-Type: application/json; charset=utf-8
+
+{
+  "email": "an.nguyen@example.edu.vn",
+  "password": "S3cure!Passw0rd"
+}</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>Response 200 OK</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Set-Cookie: refresh_token=rt_8f92a...; HttpOnly; Secure; SameSite=Strict; Path=/v1/auth; Max-Age=604800
+
+{
+  "data": {
+    "accessToken": "eyJhbGciOiJSUzI1NiIs...",
+    "tokenType": "Bearer",
+    "expiresIn": 900,
+    "user": {
+      "id": "u_01JB9A10",
+      "email": "an.nguyen@example.edu.vn",
+      "fullName": "Nguyễn Văn An",
+      "roles": ["USER_MANAGER"],
+      "effectivePermissions": [
+        "users:read", "users:create", "users:update",
+        "users:lock", "users:assign_roles", "roles:read",
+        "permissions:read"
+      ]
+    }
+  }
+}</code></pre>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>HTTP</th>
+                <th>error.code</th>
+                <th>Điều kiện xảy ra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-mono">400</td>
+                <td class="cell-mono">VALIDATION_ERROR</td>
+                <td>Thiếu <code>email</code> hoặc <code>password</code>, email sai định dạng, JSON không hợp lệ.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">401</td>
+                <td class="cell-mono">INVALID_CREDENTIALS</td>
+                <td>Email không tồn tại hoặc mật khẩu sai (dùng chung một thông báo, ghi audit log BR-08).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">403</td>
+                <td class="cell-mono">ACCOUNT_LOCKED</td>
+                <td>Tài khoản đang ở trạng thái <code>locked</code> (BR-09).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">429</td>
+                <td class="cell-mono">TOO_MANY_LOGIN_ATTEMPTS</td>
+                <td>Đăng nhập sai quá 5 lần trong 15 phút theo cặp <code>(email, IP)</code>; trả kèm <code>Retry-After</code> (BR-09).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">500</td>
+                <td class="cell-mono">INTERNAL_SERVER_ERROR</td>
+                <td>Lỗi dịch vụ ký token hoặc cơ sở dữ liệu.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Endpoint 2 -->
+      <article class="endpoint-spec">
+        <div class="endpoint-spec-head">
+          <span class="method-tag method-get">GET</span>
+          <span class="endpoint-uri">/v1/users</span>
+          <span class="endpoint-name">2. Danh sách người dùng có lọc và phân trang (Bắt buộc)</span>
+        </div>
+        <div class="endpoint-meta">
+          <span>Quyền: <code>users:read</code></span>
+          <span>Query: <code>search</code>, <code>status</code> (<code>active</code>|<code>locked</code>), <code>roleId</code>, <code>createdFrom</code>, <code>createdTo</code>, <code>sort</code> (<code>createdAt</code>|<code>fullName</code>|<code>email</code>, tiền tố <code>-</code> là giảm dần), <code>page</code>, <code>limit</code> (1..100)</span>
+        </div>
+        <div class="code-pair">
+          <div class="code-block">
+            <div class="code-header">
+              <span>Request</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>GET /v1/users?search=nguyen&amp;status=active&amp;roleId=r_mgr&amp;createdFrom=2026-09-01T00:00:00Z&amp;sort=-createdAt&amp;page=2&amp;limit=20 HTTP/1.1
+Host: api.iam.example.edu.vn
+Authorization: Bearer eyJhbGciOiJSUzI1NiIs...
+Accept: application/json</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>Response 200 OK</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Cache-Control: private, no-cache
+
+{
+  "data": [
+    {
+      "id": "u_01JB9A10",
+      "email": "an.nguyen@example.edu.vn",
+      "fullName": "Nguyễn Văn An",
+      "phone": "0912345678",
+      "status": "active",
+      "roles": [
+        { "id": "r_mgr", "code": "USER_MANAGER", "name": "Quản lý người dùng" }
+      ],
+      "createdAt": "2026-10-21T08:07:00Z",
+      "lastLoginAt": "2026-10-25T02:11:00Z"
+    }
+  ],
+  "pagination": {
+    "page": 2,
+    "limit": 20,
+    "totalItems": 143,
+    "totalPages": 8
+  }
+}</code></pre>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>HTTP</th>
+                <th>error.code</th>
+                <th>Điều kiện xảy ra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-mono">400</td>
+                <td class="cell-mono">INVALID_QUERY_PARAMETER</td>
+                <td><code>page &lt; 1</code>, <code>limit &gt; 100</code>, <code>status</code> ngoài danh sách hợp lệ, <code>createdFrom &gt; createdTo</code>, trường <code>sort</code> không hỗ trợ.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">401</td>
+                <td class="cell-mono">UNAUTHORIZED</td>
+                <td>Thiếu Access Token, token hết hạn hoặc chữ ký không hợp lệ.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">403</td>
+                <td class="cell-mono">FORBIDDEN</td>
+                <td>Người gọi không có quyền <code>users:read</code> hoặc tài khoản vừa bị khóa.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">429</td>
+                <td class="cell-mono">RATE_LIMIT_EXCEEDED</td>
+                <td>Vượt giới hạn 120 request/phút cho nhóm API đọc.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">500</td>
+                <td class="cell-mono">INTERNAL_SERVER_ERROR</td>
+                <td>Lỗi truy vấn cơ sở dữ liệu.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Endpoint 3 -->
+      <article class="endpoint-spec">
+        <div class="endpoint-spec-head">
+          <span class="method-tag method-post">POST</span>
+          <span class="endpoint-uri">/v1/users</span>
+          <span class="endpoint-name">3. Tạo người dùng mới (Bắt buộc)</span>
+        </div>
+        <div class="endpoint-meta">
+          <span>Quyền: <code>users:create</code> (cần thêm <code>users:assign_roles</code> nếu truyền <code>roleIds</code>)</span>
+          <span>Quy tắc: BR-01 (email duy nhất), BR-02 (chống leo thang khi gán role ban đầu), BR-08 (audit log)</span>
+        </div>
+        <div class="code-pair">
+          <div class="code-block">
+            <div class="code-header">
+              <span>Request</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>POST /v1/users HTTP/1.1
+Host: api.iam.example.edu.vn
+Authorization: Bearer eyJhbGciOiJSUzI1NiIs...
+Content-Type: application/json; charset=utf-8
+
+{
+  "email": "cuong.le@example.edu.vn",
+  "password": "Str0ng#Password2026",
+  "fullName": "Lê Mạnh Cường",
+  "phone": "0987654321",
+  "roleIds": ["r_member"]
+}</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>Response 201 Created</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>HTTP/1.1 201 Created
+Location: /v1/users/u_01JB9C45
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": {
+    "id": "u_01JB9C45",
+    "email": "cuong.le@example.edu.vn",
+    "fullName": "Lê Mạnh Cường",
+    "phone": "0987654321",
+    "status": "active",
+    "roles": [
+      { "id": "r_member", "code": "MEMBER", "name": "Thành viên" }
+    ],
+    "createdAt": "2026-10-28T03:20:00Z"
+  }
+}</code></pre>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>HTTP</th>
+                <th>error.code</th>
+                <th>Điều kiện xảy ra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-mono">400</td>
+                <td class="cell-mono">VALIDATION_ERROR</td>
+                <td>Thiếu <code>email</code>, <code>password</code>, <code>fullName</code>; sai định dạng email hoặc số điện thoại.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">401</td>
+                <td class="cell-mono">UNAUTHORIZED</td>
+                <td>Thiếu token hoặc token không hợp lệ.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">403</td>
+                <td class="cell-mono">FORBIDDEN / PRIVILEGE_ESCALATION_DENIED</td>
+                <td>Thiếu quyền <code>users:create</code>, hoặc <code>roleIds</code> chứa vai trò có quyền mà người gọi không sở hữu (BR-02).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">409</td>
+                <td class="cell-mono">EMAIL_ALREADY_EXISTS</td>
+                <td>Email đã tồn tại trong hệ thống (không phân biệt hoa thường, BR-01).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">422</td>
+                <td class="cell-mono">WEAK_PASSWORD / INVALID_ROLE_ID</td>
+                <td>Mật khẩu không đạt chính sách tối thiểu (dưới 8 ký tự, thiếu chữ hoa/thường/số) hoặc <code>roleIds</code> chứa ID không tồn tại.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">429</td>
+                <td class="cell-mono">RATE_LIMIT_EXCEEDED</td>
+                <td>Vượt giới hạn 30 request/phút cho nhóm API ghi.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">500</td>
+                <td class="cell-mono">INTERNAL_SERVER_ERROR</td>
+                <td>Lỗi ghi dữ liệu hoặc transaction tạo user và audit log.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Endpoint 4 -->
+      <article class="endpoint-spec">
+        <div class="endpoint-spec-head">
+          <span class="method-tag method-post">POST</span>
+          <span class="endpoint-uri">/v1/users/{userId}/roles</span>
+          <span class="endpoint-name">4. Gán vai trò cho người dùng (Bắt buộc)</span>
+        </div>
+        <div class="endpoint-meta">
+          <span>Quyền: <code>users:assign_roles</code></span>
+          <span>Quy tắc: BR-02 (chỉ gán vai trò nằm trong phạm vi quyền của mình), BR-07 (xóa cache quyền ngay), BR-08 (audit log)</span>
+        </div>
+        <div class="code-pair">
+          <div class="code-block">
+            <div class="code-header">
+              <span>Request</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>POST /v1/users/u_01JB9C45/roles HTTP/1.1
+Host: api.iam.example.edu.vn
+Authorization: Bearer eyJhbGciOiJSUzI1NiIs...
+Content-Type: application/json; charset=utf-8
+
+{
+  "roleId": "r_auditor"
+}</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>Response 201 Created</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": {
+    "userId": "u_01JB9C45",
+    "role": {
+      "id": "r_auditor",
+      "code": "AUDITOR",
+      "name": "Kiểm toán viên"
+    },
+    "assignedAt": "2026-10-28T03:25:00Z"
+  }
+}</code></pre>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>HTTP</th>
+                <th>error.code</th>
+                <th>Điều kiện xảy ra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-mono">400</td>
+                <td class="cell-mono">VALIDATION_ERROR</td>
+                <td>Thiếu <code>roleId</code> hoặc định dạng ID không hợp lệ.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">401</td>
+                <td class="cell-mono">UNAUTHORIZED</td>
+                <td>Thiếu hoặc sai Access Token.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">403</td>
+                <td class="cell-mono">FORBIDDEN / PRIVILEGE_ESCALATION_DENIED</td>
+                <td>Thiếu quyền <code>users:assign_roles</code>, hoặc vai trò đích chứa ít nhất một quyền mà người gọi không có (BR-02).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">404</td>
+                <td class="cell-mono">USER_NOT_FOUND / ROLE_NOT_FOUND</td>
+                <td><code>userId</code> hoặc <code>roleId</code> không tồn tại.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">409</td>
+                <td class="cell-mono">ROLE_ALREADY_ASSIGNED</td>
+                <td>Người dùng đã đang mang vai trò này (chống trùng dòng trong <code>user_roles</code>).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">429</td>
+                <td class="cell-mono">RATE_LIMIT_EXCEEDED</td>
+                <td>Vượt ngưỡng tần suất ghi.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">500</td>
+                <td class="cell-mono">INTERNAL_SERVER_ERROR</td>
+                <td>Lỗi server khi cập nhật vai trò hoặc xóa cache quyền.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Endpoint 5 -->
+      <article class="endpoint-spec">
+        <div class="endpoint-spec-head">
+          <span class="method-tag method-put">PUT</span>
+          <span class="endpoint-uri">/v1/roles/{roleId}/permissions</span>
+          <span class="endpoint-name">5. Cập nhật tập quyền của vai trò (Bắt buộc)</span>
+        </div>
+        <div class="endpoint-meta">
+          <span>Quyền: <code>roles:assign_permissions</code></span>
+          <span>Quy tắc: BR-02 (chỉ cấp quyền bản thân có), BR-05 (cấm sửa vai trò hệ thống), BR-07 (tăng <code>perm_version</code> cho mọi user thuộc vai trò), BR-08</span>
+        </div>
+        <div class="code-pair">
+          <div class="code-block">
+            <div class="code-header">
+              <span>Request</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>PUT /v1/roles/r_custom_01/permissions HTTP/1.1
+Host: api.iam.example.edu.vn
+Authorization: Bearer eyJhbGciOiJSUzI1NiIs...
+Content-Type: application/json; charset=utf-8
+
+{
+  "permissions": [
+    "users:read",
+    "users:update",
+    "roles:read"
+  ]
+}</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>Response 200 OK</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": {
+    "roleId": "r_custom_01",
+    "code": "HELPDESK_STAFF",
+    "permissions": [
+      "roles:read",
+      "users:read",
+      "users:update"
+    ],
+    "affectedUsersCount": 14,
+    "updatedAt": "2026-10-28T03:30:00Z"
+  }
+}</code></pre>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>HTTP</th>
+                <th>error.code</th>
+                <th>Điều kiện xảy ra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-mono">400</td>
+                <td class="cell-mono">VALIDATION_ERROR</td>
+                <td><code>permissions</code> không phải mảng chuỗi hoặc bị thiếu.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">401</td>
+                <td class="cell-mono">UNAUTHORIZED</td>
+                <td>Thiếu hoặc sai Access Token.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">403</td>
+                <td class="cell-mono">FORBIDDEN / SYSTEM_ROLE_IMMUTABLE / PRIVILEGE_ESCALATION_DENIED</td>
+                <td>Thiếu quyền <code>roles:assign_permissions</code>; vai trò có <code>isSystem = true</code> (BR-05); hoặc danh sách chứa quyền mà người gọi không sở hữu (BR-02).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">404</td>
+                <td class="cell-mono">ROLE_NOT_FOUND</td>
+                <td><code>roleId</code> không tồn tại.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">422</td>
+                <td class="cell-mono">UNKNOWN_PERMISSION_CODE</td>
+                <td>Mảng chứa mã quyền không nằm trong danh mục cố định của hệ thống (FR-08).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">429</td>
+                <td class="cell-mono">RATE_LIMIT_EXCEEDED</td>
+                <td>Vượt ngưỡng tần suất ghi.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">500</td>
+                <td class="cell-mono">INTERNAL_SERVER_ERROR</td>
+                <td>Lỗi transaction cập nhật <code>role_permissions</code> và làm mới cache quyền.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Endpoint 6 -->
+      <article class="endpoint-spec">
+        <div class="endpoint-spec-head">
+          <span class="method-tag method-delete">DELETE</span>
+          <span class="endpoint-uri">/v1/roles/{roleId}</span>
+          <span class="endpoint-name">6. Xóa vai trò (Bắt buộc)</span>
+        </div>
+        <div class="endpoint-meta">
+          <span>Quyền: <code>roles:delete</code></span>
+          <span>Quy tắc: BR-05 (cấm xóa vai trò mặc định), BR-06 (cấm xóa vai trò đang có người dùng), BR-08 (audit log)</span>
+        </div>
+        <div class="code-pair">
+          <div class="code-block">
+            <div class="code-header">
+              <span>Request</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>DELETE /v1/roles/r_custom_01 HTTP/1.1
+Host: api.iam.example.edu.vn
+Authorization: Bearer eyJhbGciOiJSUzI1NiIs...</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>Response 204 No Content</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>HTTP/1.1 204 No Content
+X-Request-Id: req_01JB9D12M8K1</code></pre>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>HTTP</th>
+                <th>error.code</th>
+                <th>Điều kiện xảy ra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-mono">401</td>
+                <td class="cell-mono">UNAUTHORIZED</td>
+                <td>Thiếu hoặc sai Access Token.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">403</td>
+                <td class="cell-mono">FORBIDDEN / SYSTEM_ROLE_IMMUTABLE</td>
+                <td>Thiếu quyền <code>roles:delete</code> hoặc vai trò là vai trò mặc định hệ thống (<code>isSystem = true</code>, BR-05).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">404</td>
+                <td class="cell-mono">ROLE_NOT_FOUND</td>
+                <td><code>roleId</code> không tồn tại.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">409</td>
+                <td class="cell-mono">ROLE_IN_USE</td>
+                <td>Vai trò đang được gán cho ít nhất một người dùng (BR-06); trả kèm số lượng người dùng đang gắn trong <code>error.details</code>.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">429</td>
+                <td class="cell-mono">RATE_LIMIT_EXCEEDED</td>
+                <td>Vượt ngưỡng tần suất ghi.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">500</td>
+                <td class="cell-mono">INTERNAL_SERVER_ERROR</td>
+                <td>Lỗi server khi xóa bản ghi vai trò.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Endpoint 7 -->
+      <article class="endpoint-spec">
+        <div class="endpoint-spec-head">
+          <span class="method-tag method-post">POST</span>
+          <span class="endpoint-uri">/v1/auth/refresh</span>
+          <span class="endpoint-name">7. Làm mới Access Token</span>
+        </div>
+        <div class="endpoint-meta">
+          <span>Quyền: Cookie <code>refresh_token</code> (HttpOnly, Secure) hợp lệ</span>
+          <span>Quy tắc: FR-01 (xoay vòng Refresh Token), BR-07 (từ chối nếu tài khoản đã khóa), BR-08</span>
+        </div>
+        <div class="code-pair">
+          <div class="code-block">
+            <div class="code-header">
+              <span>Request</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>POST /v1/auth/refresh HTTP/1.1
+Host: api.iam.example.edu.vn
+Origin: https://admin.example.edu.vn
+Cookie: refresh_token=rt_8f92a...</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>Response 200 OK</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+Set-Cookie: refresh_token=rt_9c41e...; HttpOnly; Secure; SameSite=Strict; Path=/v1/auth; Max-Age=604800
+
+{
+  "data": {
+    "accessToken": "eyJhbGciOiJSUzI1NiIs...",
+    "tokenType": "Bearer",
+    "expiresIn": 900
+  }
+}</code></pre>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>HTTP</th>
+                <th>error.code</th>
+                <th>Điều kiện xảy ra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-mono">401</td>
+                <td class="cell-mono">INVALID_REFRESH_TOKEN / REFRESH_TOKEN_REUSED</td>
+                <td>Thiếu cookie, token hết hạn hoặc đã bị thu hồi; nếu phát hiện tái sử dụng token cũ, server thu hồi toàn bộ phiên của user.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">403</td>
+                <td class="cell-mono">ACCOUNT_LOCKED</td>
+                <td>Tài khoản đang ở trạng thái <code>locked</code> hoặc đã xóa mềm (BR-09).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">429</td>
+                <td class="cell-mono">RATE_LIMIT_EXCEEDED</td>
+                <td>Gửi yêu cầu làm mới vượt tần suất cho phép.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">500</td>
+                <td class="cell-mono">INTERNAL_SERVER_ERROR</td>
+                <td>Lỗi tạo hoặc lưu token xoay vòng.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Endpoint 8 -->
+      <article class="endpoint-spec">
+        <div class="endpoint-spec-head">
+          <span class="method-tag method-patch">PATCH</span>
+          <span class="endpoint-uri">/v1/users/{userId}/status</span>
+          <span class="endpoint-name">8. Khóa hoặc mở khóa tài khoản người dùng</span>
+        </div>
+        <div class="endpoint-meta">
+          <span>Quyền: <code>users:lock</code></span>
+          <span>Quy tắc: BR-03 (cấm tự khóa), BR-04 (còn ít nhất 1 SUPER_ADMIN hoạt động), BR-07 (thu hồi phiên ngay khi khóa), BR-08</span>
+        </div>
+        <div class="code-pair">
+          <div class="code-block">
+            <div class="code-header">
+              <span>Request</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>PATCH /v1/users/u_01JB9C45/status HTTP/1.1
+Host: api.iam.example.edu.vn
+Authorization: Bearer eyJhbGciOiJSUzI1NiIs...
+Content-Type: application/json; charset=utf-8
+
+{
+  "status": "locked",
+  "reason": "Nhân sự nghỉ việc theo quyết định số 42"
+}</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>Response 200 OK</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": {
+    "id": "u_01JB9C45",
+    "status": "locked",
+    "updatedAt": "2026-10-28T04:00:00Z"
+  }
+}</code></pre>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>HTTP</th>
+                <th>error.code</th>
+                <th>Điều kiện xảy ra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-mono">400</td>
+                <td class="cell-mono">VALIDATION_ERROR</td>
+                <td><code>status</code> không nằm trong <code>["active", "locked"]</code>.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">401</td>
+                <td class="cell-mono">UNAUTHORIZED</td>
+                <td>Thiếu hoặc sai Access Token.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">403</td>
+                <td class="cell-mono">FORBIDDEN / SELF_ACTION_NOT_ALLOWED / TARGET_OUT_OF_SCOPE</td>
+                <td>Thiếu quyền <code>users:lock</code>; tự khóa tài khoản của chính mình (BR-03); hoặc khóa tài khoản có quyền cao hơn phạm vi của người gọi (BR-02).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">404</td>
+                <td class="cell-mono">USER_NOT_FOUND</td>
+                <td><code>userId</code> không tồn tại.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">409</td>
+                <td class="cell-mono">LAST_SUPER_ADMIN_REQUIRED</td>
+                <td>Thao tác khóa làm hệ thống không còn quản trị viên tối cao nào đang hoạt động (BR-04).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">429</td>
+                <td class="cell-mono">RATE_LIMIT_EXCEEDED</td>
+                <td>Vượt ngưỡng tần suất ghi.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">500</td>
+                <td class="cell-mono">INTERNAL_SERVER_ERROR</td>
+                <td>Lỗi cập nhật trạng thái hoặc thu hồi refresh token.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Endpoint 9 -->
+      <article class="endpoint-spec">
+        <div class="endpoint-spec-head">
+          <span class="method-tag method-delete">DELETE</span>
+          <span class="endpoint-uri">/v1/users/{userId}/roles/{roleId}</span>
+          <span class="endpoint-name">9. Gỡ vai trò khỏi người dùng</span>
+        </div>
+        <div class="endpoint-meta">
+          <span>Quyền: <code>users:assign_roles</code></span>
+          <span>Quy tắc: BR-02, BR-03 (cấm tự gỡ vai trò của mình), BR-04 (còn ít nhất 1 SUPER_ADMIN), BR-07 (hiệu lực ngay), BR-08</span>
+        </div>
+        <div class="code-pair">
+          <div class="code-block">
+            <div class="code-header">
+              <span>Request</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>DELETE /v1/users/u_01JB9C45/roles/r_auditor HTTP/1.1
+Host: api.iam.example.edu.vn
+Authorization: Bearer eyJhbGciOiJSUzI1NiIs...</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>Response 204 No Content</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>HTTP/1.1 204 No Content
+X-Request-Id: req_01JB9E04P2A9</code></pre>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>HTTP</th>
+                <th>error.code</th>
+                <th>Điều kiện xảy ra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-mono">401</td>
+                <td class="cell-mono">UNAUTHORIZED</td>
+                <td>Thiếu hoặc sai Access Token.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">403</td>
+                <td class="cell-mono">FORBIDDEN / SELF_ROLE_REVOKE_NOT_ALLOWED / PRIVILEGE_ESCALATION_DENIED</td>
+                <td>Thiếu quyền <code>users:assign_roles</code>; tự gỡ vai trò của chính mình (BR-03); hoặc gỡ vai trò chứa quyền ngoài phạm vi người gọi (BR-02).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">404</td>
+                <td class="cell-mono">USER_ROLE_NOT_FOUND</td>
+                <td><code>userId</code>, <code>roleId</code> không tồn tại hoặc người dùng chưa được gán vai trò này.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">409</td>
+                <td class="cell-mono">LAST_SUPER_ADMIN_REQUIRED</td>
+                <td>Gỡ vai trò <code>SUPER_ADMIN</code> khỏi quản trị viên tối cao cuối cùng đang hoạt động (BR-04).</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">429</td>
+                <td class="cell-mono">RATE_LIMIT_EXCEEDED</td>
+                <td>Vượt ngưỡng tần suất ghi.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">500</td>
+                <td class="cell-mono">INTERNAL_SERVER_ERROR</td>
+                <td>Lỗi cập nhật <code>user_roles</code> hoặc xóa cache quyền.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Endpoint 10 -->
+      <article class="endpoint-spec">
+        <div class="endpoint-spec-head">
+          <span class="method-tag method-get">GET</span>
+          <span class="endpoint-uri">/v1/audit-logs</span>
+          <span class="endpoint-name">10. Xem nhật ký kiểm toán</span>
+        </div>
+        <div class="endpoint-meta">
+          <span>Quyền: <code>audit_logs:read</code></span>
+          <span>Query: <code>actorId</code>, <code>action</code>, <code>targetType</code>, <code>from</code>, <code>to</code>, <code>cursor</code>, <code>limit</code> (1..100, mặc định 50)</span>
+        </div>
+        <div class="code-pair">
+          <div class="code-block">
+            <div class="code-header">
+              <span>Request</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>GET /v1/audit-logs?actorId=u_01JB9A10&amp;action=USER_ROLE_ASSIGNED&amp;from=2026-10-01T00:00:00Z&amp;to=2026-10-31T23:59:59Z&amp;limit=50 HTTP/1.1
+Host: api.iam.example.edu.vn
+Authorization: Bearer eyJhbGciOiJSUzI1NiIs...</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span>Response 200 OK</span>
+              <button type="button" class="copy-btn no-print">Sao chép</button>
+            </div>
+            <pre class="code-snippet"><code>HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Cache-Control: no-store
+
+{
+  "data": [
+    {
+      "id": "01JB9E99K4M2P7R8T1W3V5X7Y9",
+      "actor": {
+        "id": "u_01JB9A10",
+        "email": "an.nguyen@example.edu.vn"
+      },
+      "action": "USER_ROLE_ASSIGNED",
+      "targetType": "user",
+      "targetId": "u_01JB9C45",
+      "status": "success",
+      "metadata": { "roleCode": "AUDITOR" },
+      "ipAddress": "14.232.18.90",
+      "createdAt": "2026-10-28T03:25:00Z"
+    }
+  ],
+  "pagination": {
+    "limit": 50,
+    "nextCursor": "01JB9E99K4M2P7R8T1W3V5X7Y9",
+    "hasMore": true
+  }
+}</code></pre>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>HTTP</th>
+                <th>error.code</th>
+                <th>Điều kiện xảy ra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-mono">400</td>
+                <td class="cell-mono">INVALID_QUERY_PARAMETER</td>
+                <td><code>cursor</code> sai định dạng, <code>limit &gt; 100</code>, <code>from &gt; to</code> hoặc khoảng thời gian vượt 90 ngày.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">401</td>
+                <td class="cell-mono">UNAUTHORIZED</td>
+                <td>Thiếu hoặc sai Access Token.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">403</td>
+                <td class="cell-mono">FORBIDDEN</td>
+                <td>Thiếu quyền <code>audit_logs:read</code>.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">429</td>
+                <td class="cell-mono">RATE_LIMIT_EXCEEDED</td>
+                <td>Vượt ngưỡng tần suất đọc.</td>
+              </tr>
+              <tr>
+                <td class="cell-mono">500</td>
+                <td class="cell-mono">INTERNAL_SERVER_ERROR</td>
+                <td>Lỗi truy vấn kho nhật ký.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 2.6 Chính sách CORS, giới hạn tần suất và Cache -->
+      <h3 id="nv2-6">2.6 Chính sách CORS, giới hạn tần suất và Cache</h3>
+
+      <h4>Chính sách CORS và ví dụ Preflight</h4>
+      <p>
+        API chỉ chấp nhận duy nhất origin <code>https://admin.example.edu.vn</code> (không dùng <code>*</code>). Do endpoint <code>/v1/auth/refresh</code> dùng cookie <code>HttpOnly</code>, server bật <code>Access-Control-Allow-Credentials: true</code> đi kèm origin cụ thể và luôn gửi <code>Vary: Origin</code>. Kết quả preflight được cache 86400 giây (24 giờ) để giảm số lần gọi <code>OPTIONS</code>.
+      </p>
+
+      <div class="code-pair">
+        <div class="code-block">
+          <div class="code-header">
+            <span>Preflight Request (OPTIONS)</span>
+            <button type="button" class="copy-btn no-print">Sao chép</button>
+          </div>
+          <pre class="code-snippet"><code>OPTIONS /v1/roles/r_custom_01/permissions HTTP/1.1
+Host: api.iam.example.edu.vn
+Origin: https://admin.example.edu.vn
+Access-Control-Request-Method: PUT
+Access-Control-Request-Headers: authorization, content-type</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span>Preflight Response (204 No Content)</span>
+            <button type="button" class="copy-btn no-print">Sao chép</button>
+          </div>
+          <pre class="code-snippet"><code>HTTP/1.1 204 No Content
+Access-Control-Allow-Origin: https://admin.example.edu.vn
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS
+Access-Control-Allow-Headers: Authorization, Content-Type, X-Request-Id
+Access-Control-Expose-Headers: X-Request-Id, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, Retry-After
+Access-Control-Max-Age: 86400
+Vary: Origin</code></pre>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>Actual Request sau khi Preflight hợp lệ</span>
+          <button type="button" class="copy-btn no-print">Sao chép</button>
+        </div>
+        <pre class="code-snippet"><code>PUT /v1/roles/r_custom_01/permissions HTTP/1.1
+Host: api.iam.example.edu.vn
+Origin: https://admin.example.edu.vn
+Authorization: Bearer eyJhbGciOiJSUzI1NiIs...
+Content-Type: application/json; charset=utf-8
+
+{ "permissions": ["users:read", "roles:read"] }</code></pre>
+      </div>
+
+      <h4>Giới hạn tần suất (Rate Limiting)</h4>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nhóm endpoint</th>
+              <th>Khóa đếm</th>
+              <th>Ngưỡng giới hạn</th>
+              <th>Hành vi khi vượt ngưỡng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-mono">POST /v1/auth/login</td>
+              <td>Cặp <code>(email, IP)</code></td>
+              <td>5 lần thất bại / 15 phút (BR-09)</td>
+              <td>Trả <code>429</code>, chặn tạm 900 giây, gửi <code>Retry-After</code> và ghi audit log.</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">POST /v1/auth/refresh</td>
+              <td><code>IP</code></td>
+              <td>20 request / phút</td>
+              <td>Trả <code>429</code> kèm <code>Retry-After</code>.</td>
+            </tr>
+            <tr>
+              <td>Nhóm đọc (<code>GET /v1/*</code>)</td>
+              <td><code>userId</code></td>
+              <td>120 request / phút</td>
+              <td>Trả <code>429</code> kèm <code>RateLimit-*</code> và <code>Retry-After</code>.</td>
+            </tr>
+            <tr>
+              <td>Nhóm ghi (<code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>)</td>
+              <td><code>userId</code></td>
+              <td>30 request / phút</td>
+              <td>Trả <code>429</code> kèm <code>RateLimit-*</code> và <code>Retry-After</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <span>Ví dụ Response 429 Too Many Requests</span>
+          <button type="button" class="copy-btn no-print">Sao chép</button>
+        </div>
+        <pre class="code-snippet"><code>HTTP/1.1 429 Too Many Requests
+Content-Type: application/json; charset=utf-8
+Retry-After: 842
+RateLimit-Limit: 5
+RateLimit-Remaining: 0
+RateLimit-Reset: 842
+
+{
+  "error": {
+    "code": "TOO_MANY_LOGIN_ATTEMPTS",
+    "message": "Đăng nhập thất bại quá 5 lần. Thử lại sau 842 giây.",
+    "details": [],
+    "requestId": "req_01JB9F01X9C3",
+    "timestamp": "2026-10-28T04:10:00Z"
+  }
+}</code></pre>
+      </div>
+
+      <h4>Chính sách Cache</h4>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nhóm tài nguyên</th>
+              <th>Header Cache-Control</th>
+              <th>Cơ chế xác thực lại</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-mono">GET /v1/permissions</td>
+              <td class="cell-mono">public, max-age=86400</td>
+              <td>Gửi <code>ETag</code>; client gửi <code>If-None-Match</code> nhận <code>304 Not Modified</code> khi danh mục không đổi.</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">GET /v1/users*, GET /v1/roles*</td>
+              <td class="cell-mono">private, no-cache</td>
+              <td>Không cho proxy trung gian lưu đệm; trình duyệt phải revalidate bằng <code>ETag</code> trước khi dùng bản đệm.</td>
+            </tr>
+            <tr>
+              <td class="cell-mono">/v1/auth/*, /v1/me*, /v1/audit-logs</td>
+              <td class="cell-mono">no-store</td>
+              <td>Cấm lưu ở mọi tầng cache do chứa token, thông tin phiên cá nhân hoặc dữ liệu kiểm toán nhạy cảm.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="report.js"></script>
+</body>
+</html>
