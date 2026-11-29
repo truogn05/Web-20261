@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Báo cáo bài tập thực hành React</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <a href="../Assignment.html">Assignment</a>
+        <span>/</span>
+        <span>Assignment 6</span>
+      </div>
+      <nav class="topbar-actions" aria-label="Điều hướng">
+        <a href="index.html" class="nav-pill">Ứng dụng</a>
+        <a href="report.html" class="nav-pill is-active" aria-current="page">Báo cáo</a>
+        <button type="button" class="nav-pill btn-print" onclick="window.print()">In / Xuất PDF</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="report-sheet">
+    <h1 class="report-main-title">BÁO CÁO BÀI TẬP REACT CRUD</h1>
+
+    <!-- 1. Sơ đồ Component - Component Tree -->
+    <section class="report-section">
+      <h2>1. Sơ đồ Component - Component Tree</h2>
+      <p>
+        Ứng dụng được chia thành 4 Functional Component chính gắn vào phần tử gốc div id="root".
+        Trong đó App giữ vai trò component gốc điều phối toàn bộ state dùng chung, còn SearchForm,
+        AddUser và ResultTable đảm nhận từng phần giao diện và nghiệp vụ chuyên biệt.
+      </p>
+
+      <figure class="diagram-figure">
+        <div class="diagram-scroll">
+          <svg viewBox="0 0 820 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ cây Component - Component Tree">
+            <defs>
+              <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+              </marker>
+              <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309" />
+              </marker>
+            </defs>
+
+            <!-- Title -->
+            <text x="410" y="24" text-anchor="middle" fill="#0F172A" font-family="Be Vietnam Pro, sans-serif" font-size="16" font-weight="700">SƠ ĐỒ CÂY COMPONENT - COMPONENT TREE</text>
+
+            <!-- ReactDOM Root -->
+            <rect x="285" y="42" width="250" height="36" rx="6" fill="#1E293B" />
+            <text x="410" y="65" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif" font-size="13" font-weight="600">ReactDOM Root - div id="root"</text>
+
+            <line x1="410" y1="78" x2="410" y2="100" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-dark)" />
+
+            <!-- App Component -->
+            <rect x="265" y="102" width="290" height="62" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+            <path d="M 273 102 H 547 Q 555 102 555 110 V 130 H 265 V 110 Q 265 102 273 102 Z" fill="#1D63DC" />
+            <text x="410" y="121" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif" font-size="13" font-weight="600">App - Component Gốc</text>
+            <text x="410" y="151" text-anchor="middle" fill="#1E3A8A" font-family="Be Vietnam Pro, sans-serif" font-size="12.5" font-weight="600">State: kw , newUser</text>
+
+            <!-- Branching lines from App -->
+            <line x1="410" y1="164" x2="410" y2="184" stroke="#475569" stroke-width="1.5" />
+            <line x1="150" y1="184" x2="660" y2="184" stroke="#475569" stroke-width="1.5" />
+            <line x1="150" y1="184" x2="150" y2="234" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-dark)" />
+            <line x1="400" y1="184" x2="400" y2="234" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-dark)" />
+            <line x1="660" y1="184" x2="660" y2="234" stroke="#475569" stroke-width="1.5" marker-end="url(#arr-dark)" />
+
+            <!-- Prop Pills -->
+            <rect x="75" y="194" width="150" height="24" rx="12" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1.2" />
+            <text x="150" y="210" text-anchor="middle" fill="#1E40AF" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="600">prop: onChangeValue</text>
+
+            <rect x="342" y="194" width="116" height="24" rx="12" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1.2" />
+            <text x="400" y="210" text-anchor="middle" fill="#1E40AF" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="600">prop: onAdd</text>
+
+            <rect x="556" y="194" width="208" height="24" rx="12" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1.2" />
+            <text x="660" y="210" text-anchor="middle" fill="#1E40AF" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="600">props: keyword , user , onAdded</text>
+
+            <!-- Child 1: SearchForm -->
+            <rect x="46" y="236" width="208" height="68" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6" />
+            <path d="M 54 236 H 246 Q 254 236 254 244 V 262 H 46 V 244 Q 46 236 54 236 Z" fill="#0F766E" />
+            <text x="150" y="254" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif" font-size="12.5" font-weight="600">SearchForm</text>
+            <text x="150" y="280" text-anchor="middle" fill="#134E4A" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="500">Nhận: onChangeValue</text>
+            <text x="150" y="295" text-anchor="middle" fill="#475569" font-family="Be Vietnam Pro, sans-serif" font-size="10.5">Không có state nội bộ</text>
+
+            <!-- Child 2: AddUser -->
+            <rect x="284" y="236" width="232" height="68" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6" />
+            <path d="M 292 236 H 508 Q 516 236 516 244 V 262 H 284 V 244 Q 284 236 292 236 Z" fill="#0F766E" />
+            <text x="400" y="254" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif" font-size="12.5" font-weight="600">AddUser</text>
+            <text x="400" y="280" text-anchor="middle" fill="#134E4A" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="500">Nhận: onAdd</text>
+            <text x="400" y="295" text-anchor="middle" fill="#134E4A" font-family="Be Vietnam Pro, sans-serif" font-size="10.5">State: adding , user</text>
+
+            <!-- Child 3: ResultTable -->
+            <rect x="544" y="236" width="232" height="68" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6" />
+            <path d="M 552 236 H 768 Q 776 236 776 244 V 262 H 544 V 244 Q 544 236 552 236 Z" fill="#0F766E" />
+            <text x="660" y="254" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif" font-size="12.5" font-weight="600">ResultTable</text>
+            <text x="660" y="280" text-anchor="middle" fill="#134E4A" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="500">Nhận: keyword, user, onAdded</text>
+            <text x="660" y="295" text-anchor="middle" fill="#134E4A" font-family="Be Vietnam Pro, sans-serif" font-size="10.5">State: users , loading , editing</text>
+
+            <!-- Connectors to Fixed UI -->
+            <line x1="150" y1="304" x2="150" y2="332" stroke="#94A3B8" stroke-width="1.4" />
+            <line x1="400" y1="304" x2="400" y2="332" stroke="#94A3B8" stroke-width="1.4" />
+            <line x1="660" y1="304" x2="660" y2="332" stroke="#94A3B8" stroke-width="1.4" />
+
+            <!-- Fixed UI Boxes -->
+            <rect x="56" y="332" width="188" height="52" rx="7" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" />
+            <text x="150" y="353" text-anchor="middle" fill="#1E293B" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="600">Ô input tìm kiếm</text>
+            <text x="150" y="371" text-anchor="middle" fill="#64748B" font-family="Be Vietnam Pro, sans-serif" font-size="10.5">Lọc theo name, username</text>
+
+            <rect x="300" y="332" width="200" height="36" rx="7" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" />
+            <text x="400" y="354" text-anchor="middle" fill="#1E293B" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="600">Nút Thêm</text>
+
+            <rect x="552" y="332" width="216" height="44" rx="7" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" />
+            <text x="660" y="351" text-anchor="middle" fill="#1E293B" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="600">Bảng danh sách filteredUsers</text>
+            <text x="660" y="368" text-anchor="middle" fill="#64748B" font-family="Be Vietnam Pro, sans-serif" font-size="10.5">Nút Sửa và Nút Xóa từng dòng</text>
+
+            <!-- Connectors to Conditional Modals -->
+            <line x1="400" y1="368" x2="400" y2="386" stroke="#B45309" stroke-width="1.5" marker-end="url(#arr-amber)" />
+            <line x1="660" y1="376" x2="660" y2="386" stroke="#B45309" stroke-width="1.5" marker-end="url(#arr-amber)" />
+
+            <!-- Conditional Modal Boxes -->
+            <rect x="296" y="388" width="208" height="58" rx="7" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4" stroke-dasharray="5 3" />
+            <text x="400" y="406" text-anchor="middle" fill="#92400E" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="600">Modal Thêm người dùng</text>
+            <text x="400" y="422" text-anchor="middle" fill="#B45309" font-family="Be Vietnam Pro, sans-serif" font-size="10.5">Khi adding === true</text>
+            <text x="400" y="437" text-anchor="middle" fill="#B45309" font-family="Be Vietnam Pro, sans-serif" font-size="10">Form nhập info, address và Hủy</text>
+
+            <rect x="552" y="388" width="216" height="58" rx="7" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4" stroke-dasharray="5 3" />
+            <text x="660" y="406" text-anchor="middle" fill="#92400E" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="600">Modal Chỉnh sửa người dùng</text>
+            <text x="660" y="422" text-anchor="middle" fill="#B45309" font-family="Be Vietnam Pro, sans-serif" font-size="10.5">Khi editing khác null</text>
+            <text x="660" y="437" text-anchor="middle" fill="#B45309" font-family="Be Vietnam Pro, sans-serif" font-size="10">Deep Copy và nút Lưu, Hủy</text>
+
+            <!-- Legend -->
+            <rect x="46" y="460" width="730" height="32" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+            <text x="64" y="480" fill="#334155" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="600">Chú thích:</text>
+
+            <rect x="132" y="470" width="16" height="12" rx="2" fill="#1D63DC" />
+            <text x="155" y="480" fill="#334155" font-family="Be Vietnam Pro, sans-serif" font-size="11">Component gốc</text>
+
+            <rect x="252" y="470" width="16" height="12" rx="2" fill="#0F766E" />
+            <text x="275" y="480" fill="#334155" font-family="Be Vietnam Pro, sans-serif" font-size="11">Component con</text>
+
+            <rect x="372" y="470" width="16" height="12" rx="2" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1" />
+            <text x="395" y="480" fill="#334155" font-family="Be Vietnam Pro, sans-serif" font-size="11">Props truyền xuống</text>
+
+            <rect x="516" y="470" width="16" height="12" rx="2" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1" />
+            <text x="539" y="480" fill="#334155" font-family="Be Vietnam Pro, sans-serif" font-size="11">UI cố định</text>
+
+            <rect x="614" y="470" width="16" height="12" rx="2" fill="#FFFBEB" stroke="#D97706" stroke-width="1" stroke-dasharray="3 2" />
+            <text x="637" y="480" fill="#334155" font-family="Be Vietnam Pro, sans-serif" font-size="11">Modal theo điều kiện</text>
+          </svg>
+        </div>
+        <figcaption class="diagram-caption">
+          Hình 1: Sơ đồ cây Component của ứng dụng Quản lý người dùng
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- 2. Sơ đồ luồng dữ liệu - State Lifting -->
+    <section class="report-section">
+      <h2>2. Sơ đồ luồng dữ liệu - State Lifting</h2>
+      <p>
+        Để hai nhánh chức năng tìm kiếm và thêm người dùng có thể giao tiếp đồng bộ với bảng kết quả,
+        ứng dụng áp dụng kỹ thuật State Lifting để nâng hai state dùng chung là kw và newUser lên
+        component cha App.
+      </p>
+
+      <figure class="diagram-figure">
+        <div class="diagram-scroll">
+          <svg viewBox="0 0 820 475" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ luồng dữ liệu - State Lifting">
+            <defs>
+              <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D63DC" />
+              </marker>
+              <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803D" />
+              </marker>
+              <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#C2410C" />
+              </marker>
+            </defs>
+
+            <!-- Title -->
+            <text x="410" y="24" text-anchor="middle" fill="#0F172A" font-family="Be Vietnam Pro, sans-serif" font-size="16" font-weight="700">SƠ ĐỒ LUỒNG DỮ LIỆU - STATE LIFTING</text>
+
+            <!-- App Parent Container -->
+            <rect x="195" y="42" width="430" height="106" rx="8" fill="#EFF6FF" stroke="#1D63DC" stroke-width="1.6" />
+            <path d="M 203 42 H 617 Q 625 42 625 50 V 72 H 195 V 50 Q 195 42 203 42 Z" fill="#1D63DC" />
+            <text x="410" y="61" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif" font-size="13" font-weight="600">App - Component Cha quản lý State chung</text>
+
+            <!-- State: kw -->
+            <rect x="216" y="84" width="182" height="52" rx="6" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.4" />
+            <text x="307" y="106" text-anchor="middle" fill="#1E3A8A" font-family="Be Vietnam Pro, sans-serif" font-size="12.5" font-weight="700">State: kw</text>
+            <text x="307" y="124" text-anchor="middle" fill="#64748B" font-family="Be Vietnam Pro, sans-serif" font-size="11">Hàm sửa: setKeyword</text>
+
+            <!-- State: newUser -->
+            <rect x="422" y="84" width="182" height="52" rx="6" fill="#FFFFFF" stroke="#4ADE80" stroke-width="1.4" />
+            <text x="513" y="106" text-anchor="middle" fill="#166534" font-family="Be Vietnam Pro, sans-serif" font-size="12.5" font-weight="700">State: newUser</text>
+            <text x="513" y="124" text-anchor="middle" fill="#64748B" font-family="Be Vietnam Pro, sans-serif" font-size="11">Hàm sửa: setNewUser</text>
+
+            <!-- SearchForm Box -->
+            <rect x="52" y="218" width="180" height="68" rx="8" fill="#EFF6FF" stroke="#1D63DC" stroke-width="1.5" />
+            <path d="M 60 218 H 224 Q 232 218 232 226 V 242 H 52 V 226 Q 52 218 60 218 Z" fill="#1D63DC" />
+            <text x="142" y="234" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif" font-size="12" font-weight="600">SearchForm</text>
+            <text x="142" y="260" text-anchor="middle" fill="#1E3A8A" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="600">Prop: onChangeValue</text>
+            <text x="142" y="276" text-anchor="middle" fill="#475569" font-family="Be Vietnam Pro, sans-serif" font-size="10.5">Nhập từ khóa tìm kiếm</text>
+
+            <!-- AddUser Box -->
+            <rect x="536" y="218" width="180" height="68" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="1.5" />
+            <path d="M 544 218 H 708 Q 716 218 716 226 V 242 H 536 V 226 Q 536 218 544 218 Z" fill="#15803D" />
+            <text x="626" y="234" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif" font-size="12" font-weight="600">AddUser</text>
+            <text x="626" y="260" text-anchor="middle" fill="#166534" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="600">Prop: onAdd</text>
+            <text x="626" y="276" text-anchor="middle" fill="#475569" font-family="Be Vietnam Pro, sans-serif" font-size="10.5">Nhập form và bấm Thêm</text>
+
+            <!-- ResultTable Container -->
+            <rect x="142" y="330" width="490" height="90" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6" />
+            <path d="M 150 330 H 624 Q 632 330 632 338 V 356 H 142 V 338 Q 142 330 150 330 Z" fill="#0F766E" />
+            <text x="387" y="348" text-anchor="middle" fill="#FFFFFF" font-family="Be Vietnam Pro, sans-serif" font-size="12.5" font-weight="600">ResultTable - State: users , loading , editing</text>
+
+            <!-- Filter Sub-box -->
+            <rect x="160" y="366" width="218" height="44" rx="6" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3" />
+            <text x="269" y="384" text-anchor="middle" fill="#1E40AF" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="600">Lọc danh sách</text>
+            <text x="269" y="401" text-anchor="middle" fill="#64748B" font-family="Be Vietnam Pro, sans-serif" font-size="10.5">Lọc theo keyword tạo filteredUsers</text>
+
+            <!-- Add Sub-box -->
+            <rect x="396" y="366" width="218" height="44" rx="6" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.3" />
+            <text x="505" y="384" text-anchor="middle" fill="#166534" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="600">Thêm người dùng mới</text>
+            <text x="505" y="401" text-anchor="middle" fill="#64748B" font-family="Be Vietnam Pro, sans-serif" font-size="10.5">useEffect nhận user chèn vào users</text>
+
+            <!-- Flow 1: SearchForm -> State: kw -->
+            <path d="M 124 218 V 110 H 214" fill="none" stroke="#1D63DC" stroke-width="1.8" marker-end="url(#arr-blue)" />
+            <rect x="44" y="154" width="156" height="38" rx="6" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1.2" />
+            <text x="122" y="170" text-anchor="middle" fill="#1E40AF" font-family="Be Vietnam Pro, sans-serif" font-size="10.5" font-weight="600">1. State Lifting lên App</text>
+            <text x="122" y="184" text-anchor="middle" fill="#1E3A8A" font-family="Be Vietnam Pro, sans-serif" font-size="10">onChangeValue cập nhật kw</text>
+
+            <!-- Flow 2: State: kw -> ResultTable -->
+            <path d="M 318 136 V 328" fill="none" stroke="#1D63DC" stroke-width="1.8" marker-end="url(#arr-blue)" />
+            <rect x="242" y="228" width="152" height="38" rx="6" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1.2" />
+            <text x="318" y="244" text-anchor="middle" fill="#1E40AF" font-family="Be Vietnam Pro, sans-serif" font-size="10.5" font-weight="600">2. Truyền prop xuống</text>
+            <text x="318" y="258" text-anchor="middle" fill="#1E3A8A" font-family="Be Vietnam Pro, sans-serif" font-size="10">keyword = kw</text>
+
+            <!-- Flow 3: AddUser -> State: newUser -->
+            <path d="M 604 218 V 162 H 558 V 138" fill="none" stroke="#15803D" stroke-width="1.8" marker-end="url(#arr-green)" />
+            <rect x="520" y="160" width="156" height="38" rx="6" fill="#DCFCE7" stroke="#4ADE80" stroke-width="1.2" />
+            <text x="598" y="176" text-anchor="middle" fill="#166534" font-family="Be Vietnam Pro, sans-serif" font-size="10.5" font-weight="600">3. State Lifting lên App</text>
+            <text x="598" y="190" text-anchor="middle" fill="#14532D" font-family="Be Vietnam Pro, sans-serif" font-size="10">onAdd cập nhật newUser</text>
+
+            <!-- Flow 4: State: newUser -> ResultTable -->
+            <path d="M 464 136 V 328" fill="none" stroke="#15803D" stroke-width="1.8" marker-end="url(#arr-green)" />
+            <rect x="394" y="228" width="140" height="38" rx="6" fill="#DCFCE7" stroke="#4ADE80" stroke-width="1.2" />
+            <text x="464" y="244" text-anchor="middle" fill="#166534" font-family="Be Vietnam Pro, sans-serif" font-size="10.5" font-weight="600">4. Truyền props xuống</text>
+            <text x="464" y="258" text-anchor="middle" fill="#14532D" font-family="Be Vietnam Pro, sans-serif" font-size="10">user = newUser, onAdded</text>
+
+            <!-- Flow 5: Callback onAdded reset newUser -> null -->
+            <path d="M 632 376 H 742 V 110 H 606" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-orange)" />
+            <rect x="652" y="148" width="144" height="44" rx="6" fill="#FFEDD5" stroke="#FB923C" stroke-width="1.2" />
+            <text x="724" y="164" text-anchor="middle" fill="#9A3412" font-family="Be Vietnam Pro, sans-serif" font-size="10.5" font-weight="600">5. Callback hoàn tất</text>
+            <text x="724" y="177" text-anchor="middle" fill="#C2410C" font-family="Be Vietnam Pro, sans-serif" font-size="9.5">Gọi onAdded đặt</text>
+            <text x="724" y="188" text-anchor="middle" fill="#C2410C" font-family="Be Vietnam Pro, sans-serif" font-size="9.5">newUser về null</text>
+
+            <!-- Legend -->
+            <rect x="52" y="434" width="716" height="32" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+            <text x="72" y="454" fill="#334155" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="600">Chú thích:</text>
+
+            <line x1="150" y1="450" x2="180" y2="450" stroke="#1D63DC" stroke-width="2" marker-end="url(#arr-blue)" />
+            <text x="190" y="454" fill="#334155" font-family="Be Vietnam Pro, sans-serif" font-size="11">Luồng tìm kiếm</text>
+
+            <line x1="312" y1="450" x2="342" y2="450" stroke="#15803D" stroke-width="2" marker-end="url(#arr-green)" />
+            <text x="352" y="454" fill="#334155" font-family="Be Vietnam Pro, sans-serif" font-size="11">Luồng thêm người dùng</text>
+
+            <line x1="518" y1="450" x2="548" y2="450" stroke="#C2410C" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arr-orange)" />
+            <text x="558" y="454" fill="#334155" font-family="Be Vietnam Pro, sans-serif" font-size="11">Callback reset newUser về null</text>
+          </svg>
+        </div>
+        <figcaption class="diagram-caption">
+          Hình 2: Sơ đồ luồng dữ liệu hai chiều giữa các component qua kỹ thuật State Lifting
+        </figcaption>
+      </figure>
+
+      <h3>Giải thích tại sao state kw và newUser được đặt tại App thay vì SearchForm hay AddUser</h3>
+      <ul class="report-list">
+        <li>
+          <strong>Nguyên tắc luồng dữ liệu một chiều trong React:</strong> React chỉ cho phép truyền dữ liệu
+          theo chiều từ trên xuống dưới, tức là từ component cha xuống component con thông qua props.
+          Hai component đứng ngang cấp là anh em không thể truyền trực tiếp state cho nhau.
+        </li>
+        <li>
+          <strong>Nhu cầu chia sẻ từ khóa tìm kiếm kw:</strong> Component SearchForm chỉ là nơi tiếp nhận
+          thao tác nhập của người dùng, nhưng ResultTable mới là nơi sử dụng giá trị từ khóa đó để lọc mảng
+          users thành filteredUsers. Vì SearchForm và ResultTable là hai component ngang hàng, nếu đặt kw
+          bên trong SearchForm thì ResultTable sẽ không thể đọc được từ khóa để cập nhật bảng.
+        </li>
+        <li>
+          <strong>Nhu cầu chia sẻ dữ liệu người dùng mới newUser:</strong> Component AddUser phụ trách thu thập
+          dữ liệu nhập từ form, còn danh sách người dùng users lại nằm trong ResultTable. Nếu lưu newUser cục bộ
+          trong AddUser thì ResultTable không thể nhận biết có người dùng mới vừa được tạo để chèn thêm vào bảng.
+        </li>
+        <li>
+          <strong>Vai trò trung tâm của App:</strong> Vì App là component cha chung gần nhất bao bọc cả SearchForm,
+          AddUser và ResultTable, việc đặt kw và newUser tại App giúp App nhận cập nhật từ con qua callback rồi
+          truyền ngược xuống ResultTable qua props, bảo đảm toàn bộ giao diện luôn đồng bộ.
+        </li>
+      </ul>
+    </section>
+
+    <!-- 3. Mô tả các Props truyền từ App xuống component con -->
+    <section class="report-section">
+      <h2>3. Mô tả các Props truyền từ App xuống component con</h2>
+      <p>
+        Bảng dưới đây liệt kê đầy đủ các props được component App truyền xuống ba component con trong quá
+        trình render:
+      </p>
+
+      <div class="table-wrap">
+        <table class="props-table">
+          <thead>
+            <tr>
+              <th>Component con</th>
+              <th>Tên Prop</th>
+              <th>Giá trị truyền từ App</th>
+              <th>Kiểu dữ liệu</th>
+              <th>Mục đích sử dụng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>SearchForm</td>
+              <td>onChangeValue</td>
+              <td>setKeyword</td>
+              <td>Hàm callback</td>
+              <td>Nhận chuỗi từ khóa từ sự kiện onChange của ô input để cập nhật state kw tại App</td>
+            </tr>
+            <tr>
+              <td>AddUser</td>
+              <td>onAdd</td>
+              <td>setNewUser</td>
+              <td>Hàm callback</td>
+              <td>Nhận đối tượng người dùng mới sau khi kiểm tra hợp lệ và cập nhật state newUser tại App</td>
+            </tr>
+            <tr>
+              <td>ResultTable</td>
+              <td>keyword</td>
+              <td>kw</td>
+              <td>Chuỗi ký tự</td>
+              <td>Cung cấp từ khóa tìm kiếm xuống ResultTable để lọc danh sách theo name hoặc username</td>
+            </tr>
+            <tr>
+              <td>ResultTable</td>
+              <td>user</td>
+              <td>newUser</td>
+              <td>Đối tượng hoặc null</td>
+              <td>Truyền thông tin người dùng mới xuống ResultTable để useEffect phát hiện và thêm vào mảng users</td>
+            </tr>
+            <tr>
+              <td>ResultTable</td>
+              <td>onAdded</td>
+              <td>Hàm mũi tên đặt newUser về null</td>
+              <td>Hàm callback</td>
+              <td>ResultTable gọi lại sau khi chèn xong bản ghi mới vào bảng nhằm reset newUser về null, tránh thêm trùng lặp</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Lỗi và hiện tượng sai gặp phải trong quá trình code -->
+    <section class="report-section">
+      <h2>4. Lỗi và hiện tượng sai gặp phải trong quá trình code</h2>
+
+      <h3>Lỗi 1: Gọi trực tiếp hàm cập nhật state trong sự kiện onClick ở nút Hủy</h3>
+      <ul class="report-list">
+        <li>
+          <strong>Hiện tượng sai:</strong> Khi viết nút Hủy của component AddUser theo đoạn mã minh họa ban đầu là
+          <code>&lt;button onClick={setAdding(false)}&gt;Hủy&lt;/button&gt;</code>, mỗi khi nhấn nút Thêm để mở modal
+          nhập liệu thì modal không thể mở ra hoặc tự đóng lại ngay lập tức, dẫn đến không thể thêm người dùng mới.
+        </li>
+        <li>
+          <strong>Nguyên nhân:</strong> Cặp dấu ngoặc gọi hàm sau setAdding khiến JavaScript thực thi ngay hàm cập nhật
+          state trong chính lúc React đang render JSX thay vì truyền vào một hàm xử lý sự kiện. Do đó ngay khi state
+          adding chuyển thành true để hiển thị modal, React render nút Hủy và lập tức gọi setAdding đưa state quay lại false.
+        </li>
+        <li>
+          <strong>Cách sửa:</strong> Bọc lời gọi hàm bên trong một arrow function để React chỉ thực thi khi người dùng thực sự nhấn nút Hủy:
+        </li>
+      </ul>
+      <pre class="code-snippet"><code>&lt;button onClick={() =&gt; setAdding(false)}&gt;Hủy&lt;/button&gt;</code></pre>
+
+      <h3>Lỗi 2: Trùng giá trị id và thuộc tính key khi xóa rồi thêm người dùng mới</h3>
+      <ul class="report-list">
+        <li>
+          <strong>Hiện tượng sai:</strong> Nếu sinh mã người dùng mới bằng công thức <code>id: prev.length + 1</code>,
+          sau khi xóa một người dùng bất kỳ khỏi danh sách 10 người dùng rồi thêm người dùng mới, bản ghi vừa thêm bị trùng
+          id với người dùng cuối bảng. Điều này gây trùng key trên các hàng tr của bảng và khiến thao tác sửa hoặc xóa nhầm đối tượng.
+        </li>
+        <li>
+          <strong>Nguyên nhân:</strong> Khi xóa bớt 1 phần tử trong danh sách có id từ 1 đến 10, độ dài mảng
+          <code>prev.length</code> chỉ còn 9. Lúc thêm mới, biểu thức <code>prev.length + 1</code> trả về 10, trùng đúng với id
+          của phần tử cuối đang có trong mảng.
+        </li>
+        <li>
+          <strong>Cách sửa:</strong> Thay đổi cách tính id trong ResultTable bằng cách tìm giá trị id lớn nhất hiện tại
+          cộng thêm 1 để bảo đảm mọi người dùng luôn có id và key duy nhất:
+        </li>
+      </ul>
+      <pre class="code-snippet"><code>id: prev.length &gt; 0 ? Math.max(...prev.map((u) =&gt; u.id)) + 1 : 1</code></pre>
+    </section>
+  </main>
+</body>
+</html>

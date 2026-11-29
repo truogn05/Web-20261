@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý người dùng</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <a href="../Assignment.html">Assignment</a>
+        <span class="topbar-sep">/</span>
+        <span>Assignment 6</span>
+      </div>
+      <nav class="topbar-nav" aria-label="Điều hướng">
+        <a href="index.html" class="nav-pill is-active" aria-current="page">Ứng dụng</a>
+        <a href="report.html" class="nav-pill">Báo cáo</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const EMPTY_USER = {
+      name: "",
+      username: "",
+      email: "",
+      address: { street: "", suite: "", city: "" },
+      phone: "",
+      website: ""
+    };
+
+    function SearchForm({ onChangeValue }) {
+      return (
+        <div className="search-box">
+          <svg
+            className="search-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            type="text"
+            className="search-input"
+            aria-label="Tìm theo name, username"
+            placeholder="Tìm theo name, username"
+            onChange={(e) => onChangeValue(e.target.value)}
+          />
+        </div>
+      );
+    }
+
+    function AddUser({ onAdd }) {
+      const [adding, setAdding] = React.useState(false);
+      const [user, setUser] = React.useState({
+        ...EMPTY_USER,
+        address: { ...EMPTY_USER.address }
+      });
+
+      React.useEffect(() => {
+        if (!adding) return;
+        const handleKeyDown = (e) => {
+          if (e.key === "Escape") setAdding(false);
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+      }, [adding]);
+
+      const handleChange = (e) => {
+        const { name, value } = e.target;
+        if (["street", "suite", "city"].includes(name)) {
+          setUser((prev) => ({
+            ...prev,
+            address: { ...prev.address, [name]: value }
+          }));
+        } else {
+          setUser((prev) => ({ ...prev, [name]: value }));
+        }
+      };
+
+      const resetForm = () => {
+        setUser({
+          ...EMPTY_USER,
+          address: { ...EMPTY_USER.address }
+        });
+      };
+
+      const handleAdd = (e) => {
+        if (e) e.preventDefault();
+        if (user.name.trim() === "" || user.username.trim() === "") {
+          alert("Vui lòng nhập Name và Username!");
+          return;
+        }
+        onAdd({
+          name: user.name.trim(),
+          username: user.username.trim(),
+          email: user.email.trim(),
+          address: {
+            street: user.address.street.trim(),
+            suite: user.address.suite.trim(),
+            city: user.address.city.trim()
+          },
+          phone: user.phone.trim(),
+          website: user.website.trim()
+        });
+        resetForm();
+        setAdding(false);
+      };
+
+      return (
+        <div>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setAdding(true)}
+          >
+            Thêm
+          </button>
+
+          {adding && (
+            <div
+              className="modal-overlay"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="add-user-title"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setAdding(false);
+              }}
+            >
+              <div className="modal-content">
+                <div className="modal-header">
+                  <h4 id="add-user-title">Thêm người dùng</h4>
+                  <button
+                    type="button"
+                    className="modal-close"
+                    aria-label="Đóng"
+                    onClick={() => setAdding(false)}
+                  >
+                    &times;
+                  </button>
+                </div>
+
+                <form onSubmit={handleAdd}>
+                  <div className="form-grid">
+                    <div className="form-field">
+                      <label htmlFor="add-name">
+                        Name <span className="required-mark">*</span>
+                      </label>
+                      <input
+                        id="add-name"
+                        name="name"
+                        type="text"
+                        value={user.name}
+                        onChange={handleChange}
+                        autoFocus
+                      />
+                    </div>
+
+                    <div className="form-field">
+                      <label htmlFor="add-username">
+                        Username <span className="required-mark">*</span>
+                      </label>
+                      <input
+                        id="add-username"
+                        name="username"
+                        type="text"
+                        value={user.username}
+                        onChange={handleChange}
+                      />
+                    </div>
+
+                    <div className="form-field">
+                      <label htmlFor="add-email">Email</label>
+                      <input
+                        id="add-email"
+                        name="email"
+                        type="email"
+                        value={user.email}
+                        onChange={handleChange}
+                      />
+                    </div>
+
+                    <div className="form-field">
+                      <label htmlFor="add-phone">Phone</label>
+                      <input
+                        id="add-phone"
+                        name="phone"
+                        type="text"
+                        value={user.phone}
+                        onChange={handleChange}
+                      />
+                    </div>
+
+                    <div className="form-field full-span">
+                      <label htmlFor="add-website">Website</label>
+                      <input
+                        id="add-website"
+                        name="website"
+                        type="text"
+                        value={user.website}
+                        onChange={handleChange}
+                      />
+                    </div>
+                  </div>
+
+                  <p className="form-section-label">Address</p>
+                  <div className="form-grid">
+                    <div className="form-field">
+                      <label htmlFor="add-street">Street</label>
+                      <input
+                        id="add-street"
+                        name="street"
+                        type="text"
+                        value={user.address.street}
+                        onChange={handleChange}
+                      />
+                    </div>
+
+                    <div className="form-field">
+                      <label htmlFor="add-suite">Suite</label>
+                      <input
+                        id="add-suite"
+                        name="suite"
+                        type="text"
+                        value={user.address.suite}
+                        onChange={handleChange}
+                      />
+                    </div>
+
+                    <div className="form-field full-span">
+                      <label htmlFor="add-city">City</label>
+                      <input
+                        id="add-city"
+                        name="city"
+                        type="text"
+                        value={user.address.city}
+                        onChange={handleChange}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="modal-actions">
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setAdding(false)}
+                    >
+                      Hủy
+                    </button>
+                    <button type="submit" className="btn btn-primary">
+                      Thêm
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function ResultTable({ keyword, user, onAdded }) {
+      const [users, setUsers] = React.useState([]);
+      const [loading, setLoading] = React.useState(true);
+      const [editing, setEditing] = React.useState(null);
+
+      React.useEffect(() => {
+        fetch("https://jsonplaceholder.typicode.com/users")
+          .then((res) => res.json())
+          .then((data) => {
+            setUsers(data);
+            setLoading(false);
+          })
+          .catch(() => {
+            setLoading(false);
+          });
+      }, []);
+
+      React.useEffect(() => {
+        if (user) {
+          setUsers((prev) => [
+            ...prev,
+            {
+              ...user,
+              address: { ...(user.address || EMPTY_USER.address) },
+              id: prev.length > 0 ? Math.max(...prev.map((u) => u.id)) + 1 : 1
+            }
+          ]);
+          onAdded();
+        }
+      }, [user]);
+
+      React.useEffect(() => {
+        if (!editing) return;
+        const handleKeyDown = (e) => {
+          if (e.key === "Escape") setEditing(null);
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+      }, [editing]);
+
+      const normalizedKeyword = keyword.trim().toLowerCase();
+      const filteredUsers = users.filter(
+        (u) =>
+          u.name.toLowerCase().includes(normalizedKeyword) ||
+          u.username.toLowerCase().includes(normalizedKeyword)
+      );
+
+      function editUser(targetUser) {
+        setEditing({
+          ...targetUser,
+          address: {
+            street: targetUser.address?.street || "",
+            suite: targetUser.address?.suite || "",
+            city: targetUser.address?.city || ""
+          }
+        });
+      }
+
+      function handleEditChange(field, value) {
+        if (["street", "suite", "city"].includes(field)) {
+          setEditing((prev) => ({
+            ...prev,
+            address: { ...prev.address, [field]: value }
+          }));
+        } else {
+          setEditing((prev) => ({
+            ...prev,
+            [field]: value
+          }));
+        }
+      }
+
+      function saveUser(e) {
+        if (e) e.preventDefault();
+        if (!editing) return;
+        if (editing.name.trim() === "" || editing.username.trim() === "") {
+          alert("Vui lòng nhập Name và Username!");
+          return;
+        }
+        const updatedUser = {
+          ...editing,
+          name: editing.name.trim(),
+          username: editing.username.trim(),
+          email: (editing.email || "").trim(),
+          phone: (editing.phone || "").trim(),
+          website: (editing.website || "").trim(),
+          address: {
+            street: (editing.address?.street || "").trim(),
+            suite: (editing.address?.suite || "").trim(),
+            city: (editing.address?.city || "").trim()
+          }
+        };
+        setUsers((prev) =>
+          prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
+        );
+        setEditing(null);
+      }
+
+      function removeUser(id) {
+        setUsers((prev) => prev.filter((u) => u.id !== id));
+        if (editing && editing.id === id) {
+          setEditing(null);
+        }
+      }
+
+      function formatAddress(address) {
+        if (!address) return "";
+        return [address.street, address.suite, address.city]
+          .map((part) => (part || "").trim())
+          .filter(Boolean)
+          .join(", ");
+      }
+
+      return (
+        <section className="table-card" aria-label="Danh sách người dùng">
+          {loading ? (
+            <div className="state-box" role="status">
+              <div className="loading-dots" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+              <p className="state-desc">Đang tải dữ liệu...</p>
+            </div>
+          ) : filteredUsers.length === 0 ? (
+            <div className="state-box">
+              <p className="state-desc">Không có dữ liệu phù hợp.</p>
+            </div>
+          ) : (
+            <div className="table-wrap">
+              <table className="user-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Họ tên</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Địa chỉ</th>
+                    <th>Số điện thoại</th>
+                    <th style={{ textAlign: "right" }}>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredUsers.map((u) => {
+                    const addressText = formatAddress(u.address);
+                    return (
+                      <tr key={u.id}>
+                        <td className="cell-id">{u.id}</td>
+                        <td className="cell-name">{u.name}</td>
+                        <td className="cell-username">{u.username}</td>
+                        <td className="cell-email">{u.email || "—"}</td>
+                        <td className="cell-address">{addressText || "—"}</td>
+                        <td className="cell-phone">{u.phone || "—"}</td>
+                        <td className="cell-actions">
+                          <div className="actions-group">
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-edit"
+                              onClick={() => editUser(u)}
+                            >
+                              Sửa
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-delete"
+                              onClick={() => removeUser(u.id)}
+                            >
+                              Xóa
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {editing && (
+            <div
+              className="modal-overlay"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="edit-user-title"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setEditing(null);
+              }}
+            >
+              <div className="modal-content">
+                <div className="modal-header">
+                  <h4 id="edit-user-title">Sửa người dùng</h4>
+                  <button
+                    type="button"
+                    className="modal-close"
+                    aria-label="Đóng"
+                    onClick={() => setEditing(null)}
+                  >
+                    &times;
+                  </button>
+                </div>
+
+                <form onSubmit={saveUser}>
+                  <div className="form-grid">
+                    <div className="form-field">
+                      <label htmlFor="edit-name">
+                        Name <span className="required-mark">*</span>
+                      </label>
+                      <input
+                        id="edit-name"
+                        type="text"
+                        value={editing.name}
+                        onChange={(e) => handleEditChange("name", e.target.value)}
+                        autoFocus
+                      />
+                    </div>
+
+                    <div className="form-field">
+                      <label htmlFor="edit-username">
+                        Username <span className="required-mark">*</span>
+                      </label>
+                      <input
+                        id="edit-username"
+                        type="text"
+                        value={editing.username}
+                        onChange={(e) =>
+                          handleEditChange("username", e.target.value)
+                        }
+                      />
+                    </div>
+
+                    <div className="form-field">
+                      <label htmlFor="edit-email">Email</label>
+                      <input
+                        id="edit-email"
+                        type="email"
+                        value={editing.email || ""}
+                        onChange={(e) => handleEditChange("email", e.target.value)}
+                      />
+                    </div>
+
+                    <div className="form-field">
+                      <label htmlFor="edit-phone">Phone</label>
+                      <input
+                        id="edit-phone"
+                        type="text"
+                        value={editing.phone || ""}
+                        onChange={(e) => handleEditChange("phone", e.target.value)}
+                      />
+                    </div>
+
+                    <div className="form-field full-span">
+                      <label htmlFor="edit-website">Website</label>
+                      <input
+                        id="edit-website"
+                        type="text"
+                        value={editing.website || ""}
+                        onChange={(e) =>
+                          handleEditChange("website", e.target.value)
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <p className="form-section-label">Address</p>
+                  <div className="form-grid">
+                    <div className="form-field">
+                      <label htmlFor="edit-street">Street</label>
+                      <input
+                        id="edit-street"
+                        type="text"
+                        value={editing.address.street}
+                        onChange={(e) =>
+                          handleEditChange("street", e.target.value)
+                        }
+                      />
+                    </div>
+
+                    <div className="form-field">
+                      <label htmlFor="edit-suite">Suite</label>
+                      <input
+                        id="edit-suite"
+                        type="text"
+                        value={editing.address.suite}
+                        onChange={(e) =>
+                          handleEditChange("suite", e.target.value)
+                        }
+                      />
+                    </div>
+
+                    <div className="form-field full-span">
+                      <label htmlFor="edit-city">City</label>
+                      <input
+                        id="edit-city"
+                        type="text"
+                        value={editing.address.city}
+                        onChange={(e) => handleEditChange("city", e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="modal-actions">
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setEditing(null)}
+                    >
+                      Hủy
+                    </button>
+                    <button type="submit" className="btn btn-primary">
+                      Lưu
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+        </section>
+      );
+    }
+
+    function App() {
+      const [kw, setKeyword] = React.useState("");
+      const [newUser, setNewUser] = React.useState(null);
+
+      return (
+        <main className="app-container">
+          <header className="page-header">
+            <h1 className="page-title">Quản lý người dùng</h1>
+          </header>
+
+          <div className="toolbar">
+            <SearchForm onChangeValue={setKeyword} />
+            <AddUser onAdd={setNewUser} />
+          </div>
+
+          <ResultTable
+            keyword={kw}
+            user={newUser}
+            onAdded={() => setNewUser(null)}
+          />
+        </main>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
